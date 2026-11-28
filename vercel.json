@@ -10,5 +10,5 @@
     "rewrites": [
         { "source": "/(.*)", "destination": { "service": "app" } }
     ],
-    "regions": ["sin1"]
+    "regions": ["syd1"]
 }
