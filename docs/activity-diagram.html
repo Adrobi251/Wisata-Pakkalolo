@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activity Diagram (Flowchart) — Sistem Reservasi Wisata Pakkalolo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f0f7f4;
+      color: #1a2e22;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 60px;
+    }
+
+    .header-bar {
+      text-align: center;
+      max-width: 900px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #0f5238;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.86rem;
+      color: #3e6652;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f5238;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(15,82,56,0.25);
+      transition: background 0.15s, transform 0.1s;
+    }
+    .action-btn:hover {
+      background: #146c4b;
+      transform: translateY(-1px);
+    }
+    .action-btn.secondary {
+      background: #ffffff;
+      color: #0f5238;
+      border: 1.5px solid #0f5238;
+      box-shadow: none;
+    }
+    .action-btn.secondary:hover {
+      background: #eaf5ee;
+    }
+
+    .diagram-container {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 6px 30px rgba(15,82,56,0.12);
+      border: 1.5px solid #c8ded4;
+      padding: 20px 14px 28px;
+      max-width: 1160px;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    /* Node Styles */
+    .act-node {
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.15s;
+    }
+    .act-node:hover {
+      filter: drop-shadow(0 3px 8px rgba(15,82,56,0.35));
+    }
+    .node-title {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .node-sub {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 9.5px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .decision-label {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      fill: #1a2e22;
+      pointer-events: none;
+    }
+    .edge-label {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      background: #0f5238;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      max-width: 320px;
+      pointer-events: none;
+      display: none;
+      z-index: 999;
+      line-height: 1.45;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    /* Legend */
+    .legend-card {
+      margin-top: 24px;
+      background: #f7faf8;
+      border: 1px solid #d4e5dc;
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: #274535;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 0.74rem;
+      color: #5d7568;
+      text-align: center;
+    }
+
+    /* Hidden Canvas for Export */
+    #export-canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar">
+    <h1>🌿 Activity Diagram (Flowchart Swimlane)</h1>
+    <p class="subtitle">
+      Alur End-to-End Sistem Reservasi, Pembayaran, Verifikasi, Check-In &amp; Pemeliharaan Fasilitas<br/>
+      <strong>Wisata Pakkalolo Ecotourism</strong> (Palopo - Luwu, Sulawesi Selatan)
+    </p>
+
+    <div class="btn-group">
+      <button class="action-btn" onclick="exportToPNG()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Unduh Gambar PNG
+      </button>
+      <button class="action-btn secondary" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Cetak / PDF
+      </button>
+      <a class="action-btn secondary" href="use-case-diagram.html">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Buka Use Case Diagram
+      </a>
+    </div>
+  </div>
+
+  <div class="diagram-container">
+    <svg id="activity-svg" viewBox="0 0 1120 1480" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Marker Arrows -->
+        <marker id="arr-green" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+          <polygon points="0 0, 8 3.5, 0 7" fill="#0f5238" />
+        </marker>
+        <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+          <polygon points="0 0, 8 3.5, 0 7" fill="#1a5276" />
+        </marker>
+        <marker id="arr-brown" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+          <polygon points="0 0, 8 3.5, 0 7" fill="#855231" />
+        </marker>
+        <marker id="arr-red" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+          <polygon points="0 0, 8 3.5, 0 7" fill="#ba1a1a" />
+        </marker>
+        <marker id="arr-gray" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+          <polygon points="0 0, 8 3.5, 0 7" fill="#556b60" />
+        </marker>
+
+        <!-- Drop Shadow Filter -->
+        <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.08"/>
+        </filter>
+      </defs>
+
+      <!-- ==================================================== -->
+      <!-- PHASE BACKGROUND BANDS (FASE ALUR)                  -->
+      <!-- ==================================================== -->
+      <!-- Fase 1: Reservasi (y: 65 to 495) -->
+      <rect x="20" y="65" width="1080" height="425" fill="#f8fcfa" rx="10" />
+      <text x="32" y="86" font-size="10.5" font-weight="800" fill="#0f5238" letter-spacing="1">FASE 1: RESERVASI &amp; PENGECEKAN KUOTA</text>
+
+      <!-- Fase 2: Pembayaran & Verifikasi (y: 495 to 945) -->
+      <rect x="20" y="495" width="1080" height="440" fill="#f4f9f6" rx="10" />
+      <text x="32" y="516" font-size="10.5" font-weight="800" fill="#1a5276" letter-spacing="1">FASE 2: PEMBAYARAN, VERIFIKASI &amp; PENERBITAN E-TICKET</text>
+
+      <!-- Fase 3: Kunjungan & Validasi Gerbang (y: 940 to 1460) -->
+      <rect x="20" y="940" width="1080" height="515" fill="#f9faf7" rx="10" />
+      <text x="32" y="961" font-size="10.5" font-weight="800" fill="#855231" letter-spacing="1">FASE 3: KUNJUNGAN, CHECK-IN GERBANG &amp; SINKRONISASI DATA</text>
+
+      <!-- ==================================================== -->
+      <!-- SWIMLANE COLUMNS & HEADERS                          -->
+      <!-- ==================================================== -->
+      <!-- Lane 1: Wisatawan (x: 20 to 290, width: 270, center: 155) -->
+      <line x1="290" y1="65" x2="290" y2="1455" stroke="#d0e2d8" stroke-width="1.5" stroke-dasharray="4,4" />
+      <rect x="25" y="15" width="260" height="42" rx="8" fill="#e8f5ee" stroke="#0f5238" stroke-width="1.5" />
+      <circle cx="48" cy="36" r="10" fill="#0f5238" />
+      <text x="48" y="40" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">W</text>
+      <text x="68" y="34" font-size="12" font-weight="800" fill="#0f5238">WISATAWAN</text>
+      <text x="68" y="47" font-size="9" fill="#3e6652">Pengunjung Mandiri (Web/PWA)</text>
+
+      <!-- Lane 2: Sistem Aplikasi (x: 290 to 580, width: 290, center: 435) -->
+      <line x1="580" y1="65" x2="580" y2="1455" stroke="#d0e2d8" stroke-width="1.5" stroke-dasharray="4,4" />
+      <rect x="295" y="15" width="280" height="42" rx="8" fill="#e4f1ec" stroke="#0f5238" stroke-width="1.5" />
+      <circle cx="318" cy="36" r="10" fill="#0f5238" />
+      <text x="318" y="40" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">S</text>
+      <text x="338" y="34" font-size="12" font-weight="800" fill="#0f5238">SISTEM RESERVASI (APP)</text>
+      <text x="338" y="47" font-size="9" fill="#3e6652">Backend Laravel 13 &amp; Database</text>
+
+      <!-- Lane 3: Admin (x: 580 to 850, width: 270, center: 715) -->
+      <line x1="850" y1="65" x2="850" y2="1455" stroke="#d0e2d8" stroke-width="1.5" stroke-dasharray="4,4" />
+      <rect x="585" y="15" width="260" height="42" rx="8" fill="#e8f1f7" stroke="#1a5276" stroke-width="1.5" />
+      <circle cx="608" cy="36" r="10" fill="#1a5276" />
+      <text x="608" y="40" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">A</text>
+      <text x="628" y="34" font-size="12" font-weight="800" fill="#1a5276">ADMINISTRATOR</text>
+      <text x="628" y="47" font-size="9" fill="#2b5b7c">Verifikator &amp; Pengelola Sistem</text>
+
+      <!-- Lane 4: Operator Gerbang (x: 850 to 1100, width: 250, center: 975) -->
+      <rect x="855" y="15" width="240" height="42" rx="8" fill="#faeee5" stroke="#855231" stroke-width="1.5" />
+      <circle cx="878" cy="36" r="10" fill="#855231" />
+      <text x="878" y="40" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">O</text>
+      <text x="898" y="34" font-size="12" font-weight="800" fill="#855231">OPERATOR GERBANG</text>
+      <text x="898" y="47" font-size="9" fill="#754829">Petugas Pos Loket Lapangan</text>
+
+      <!-- ==================================================== -->
+      <!-- FASE 1: RESERVASI & PENGECEKAN KUOTA                 -->
+      <!-- ==================================================== -->
+
+      <!-- [Start Node] Wisatawan -->
+      <circle cx="155" cy="115" r="14" fill="#0f5238" stroke="#ffffff" stroke-width="2.5" />
+      <text x="178" y="119" font-size="9.5" font-weight="700" fill="#0f5238">Mulai (Start)</text>
+
+      <!-- Connect: Start -> W1 -->
+      <line x1="155" y1="129" x2="155" y2="155" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Node W1 (Wisatawan) -->
+      <g class="act-node" data-title="Pilih Tanggal, Tiket &amp; Fasilitas (UC-03)" data-desc="Wisatawan mengakses halaman reservasi (/booking), memilih tanggal kunjungan (maks H+30), jumlah tiket dewasa/anak, opsi fasilitas (tenda/gazebo), serta mengisi data kontak pemesan.">
+        <rect x="65" y="155" width="180" height="52" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="155" y="177" text-anchor="middle" class="node-title" fill="#0f5238">Pilih Tanggal Kunjungan,</text>
+        <text x="155" y="192" text-anchor="middle" class="node-title" fill="#0f5238">Tiket &amp; Sewa Fasilitas</text>
+      </g>
+
+      <!-- Connect: W1 -> S1 -->
+      <line x1="245" y1="181" x2="335" y2="181" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Node S1 (Sistem) -->
+      <g class="act-node" data-title="Validasi Input &amp; Ketersediaan Kuota (UC-02)" data-desc="Aplikasi memvalidasi form, mengecek batas waktu (H s/d H+30), serta menghitung sisa kuota harian tiket dan ketersediaan unit fasilitas secara real-time.">
+        <rect x="335" y="155" width="200" height="52" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="435" y="177" text-anchor="middle" class="node-title" fill="#0f5238">Validasi Data Input &amp;</text>
+        <text x="435" y="192" text-anchor="middle" class="node-title" fill="#0f5238">Periksa Kuota Harian</text>
+      </g>
+
+      <!-- Connect: S1 -> D1 -->
+      <line x1="435" y1="207" x2="435" y2="235" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Decision D1: Kuota Tersedia? -->
+      <g class="act-node" data-title="Keputusan: Apakah Kuota Cukup?" data-desc="Jika kuota tanggal kunjungan atau unit fasilitas tidak mencukupi, reservasi ditolak dan dialihkan. Jika cukup, sistem mengunci slot.">
+        <polygon points="435,235 490,265 435,295 380,265" fill="#fdf0d5" stroke="#855231" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="435" y="262" text-anchor="middle" class="decision-label">Kuota</text>
+        <text x="435" y="274" text-anchor="middle" class="decision-label">Tersedia?</text>
+      </g>
+
+      <!-- Branch D1 [Tidak / Penuh] -> W2 -->
+      <line x1="380" y1="265" x2="245" y2="265" stroke="#ba1a1a" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+      <text x="315" y="258" class="edge-label" fill="#ba1a1a">[Tidak / Penuh]</text>
+
+      <!-- Node W2 (Wisatawan Ditolak Kuota) -->
+      <g class="act-node" data-title="Pemberitahuan Kuota Penuh" data-desc="Wisatawan menerima informasi kuota tanggal yang dipilih telah habis, dan diminta memilih tanggal alternatif.">
+        <rect x="65" y="242" width="180" height="46" rx="8" fill="#fdf2f2" stroke="#ba1a1a" stroke-width="1.4" />
+        <text x="155" y="262" text-anchor="middle" class="node-title" fill="#ba1a1a">Tampilkan Peringatan:</text>
+        <text x="155" y="276" text-anchor="middle" class="node-title" fill="#ba1a1a">Kuota Tanggal Habis</text>
+      </g>
+
+      <!-- Connect: W2 -> End 1 -->
+      <line x1="155" y1="288" x2="155" y2="315" stroke="#ba1a1a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+      <circle cx="155" cy="327" r="12" fill="#ffffff" stroke="#ba1a1a" stroke-width="2" />
+      <circle cx="155" cy="327" r="7" fill="#ba1a1a" />
+      <text x="176" y="331" font-size="9" fill="#ba1a1a">Selesai (Gagal)</text>
+
+      <!-- Branch D1 [Ya / Cukup] -> S2 -->
+      <line x1="435" y1="295" x2="435" y2="335" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+      <text x="442" y="318" class="edge-label" fill="#0f5238">[Ya / Tersedia]</text>
+
+      <!-- Node S2 (Sistem Kunci Kuota & Buat Booking) -->
+      <g class="act-node" data-title="Kunci Kuota &amp; Terbitkan Booking PENDING" data-desc="Aplikasi memotong kuota sementara dalam transaksi database atomik, membuat kode booking unik (mis. PKL-YYYYMMDD-XXXX), dan menetapkan batas waktu pembayaran 2 jam.">
+        <rect x="335" y="335" width="200" height="54" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="435" y="356" text-anchor="middle" class="node-title" fill="#0f5238">Kunci Kuota Sementara &amp;</text>
+        <text x="435" y="371" text-anchor="middle" class="node-title" fill="#0f5238">Generate Kode Booking PENDING</text>
+        <text x="435" y="383" text-anchor="middle" class="node-sub" fill="#3e6652">(Timer Kedaluwarsa 2 Jam Dimulai)</text>
+      </g>
+
+      <!-- Connect: S2 -> S3 / W3 -->
+      <path d="M 335,362 L 275,362 L 275,415 L 245,415" fill="none" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Node W3 (Wisatawan Terima Instruksi Bayar) -->
+      <g class="act-node" data-title="Terima Kode Booking &amp; Rincian Bayar (UC-05)" data-desc="Wisatawan melihat halaman ringkasan e-ticket berstatus PENDING dengan rincian tiket, total nominal transfer unik, nomor rekening pengelola, dan hitung mundur sisa waktu 2 jam.">
+        <rect x="65" y="392" width="180" height="52" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="155" y="414" text-anchor="middle" class="node-title" fill="#0f5238">Terima Kode Booking &amp;</text>
+        <text x="155" y="429" text-anchor="middle" class="node-title" fill="#0f5238">Instruksi Transfer Bank</text>
+      </g>
+
+      <!-- ==================================================== -->
+      <!-- FASE 2: PEMBAYARAN, VERIFIKASI & E-TICKET            -->
+      <!-- ==================================================== -->
+
+      <!-- Connect: W3 -> Fork / Decision Pembayaran D2 -->
+      <line x1="155" y1="444" x2="155" y2="530" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Decision D2: Status Aksi Wisatawan -->
+      <g class="act-node" data-title="Pilihan Aksi Pemesanan" data-desc="Wisatawan dapat melanjutkan transfer dan upload bukti, membatalkan booking secara mandiri, atau membiarkan melebihi 2 jam hingga kedaluwarsa.">
+        <polygon points="155,530 205,558 155,586 105,558" fill="#fdf0d5" stroke="#855231" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="155" y="555" text-anchor="middle" class="decision-label">Pilihan</text>
+        <text x="155" y="567" text-anchor="middle" class="decision-label">Wisatawan?</text>
+      </g>
+
+      <!-- Path Pembatalan: D2 [Batal Mandiri] -> W_Batal -> S_Batal -> End -->
+      <path d="M 105,558 L 50,558 L 50,610 L 65,610" fill="none" stroke="#ba1a1a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+      <text x="42" y="550" class="edge-label" fill="#ba1a1a">[Batalkan]</text>
+
+      <g class="act-node" data-title="Pembatalan Mandiri (UC-06)" data-desc="Wisatawan menekan tombol 'Batalkan Booking' saat status masih PENDING.">
+        <rect x="65" y="590" width="140" height="40" rx="8" fill="#fdf2f2" stroke="#ba1a1a" stroke-width="1.4" />
+        <text x="135" y="614" text-anchor="middle" class="node-title" fill="#ba1a1a">Klik Batalkan Booking</text>
+      </g>
+
+      <line x1="205" y1="610" x2="335" y2="610" stroke="#ba1a1a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+
+      <!-- Node S_Batal: Ubah CANCELLED & Lepas Kuota -->
+      <g class="act-node" data-title="Pelepasan Kuota (Batal/Expired)" data-desc="Aplikasi mengubah status menjadi CANCELLED atau EXPIRED dan otomatis mengembalikan kuota harian ke pool ketersediaan.">
+        <rect x="335" y="590" width="190" height="42" rx="8" fill="#fdf2f2" stroke="#ba1a1a" stroke-width="1.4" />
+        <text x="430" y="608" text-anchor="middle" class="node-title" fill="#ba1a1a">Status CANCELLED / EXPIRED</text>
+        <text x="430" y="622" text-anchor="middle" class="node-sub" fill="#ba1a1a">&amp; Kuota Tanggal Dilepas Otomatis</text>
+      </g>
+
+      <!-- Connect S_Batal -> End 2 -->
+      <line x1="525" y1="610" x2="550" y2="610" stroke="#ba1a1a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+      <circle cx="562" cy="610" r="10" fill="#ffffff" stroke="#ba1a1a" stroke-width="2" />
+      <circle cx="562" cy="610" r="6" fill="#ba1a1a" />
+
+      <!-- Path Timeout Expired (Timer 2 Jam) -->
+      <path d="M 435,389 L 435,530 L 430,588" fill="none" stroke="#ba1a1a" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+      <text x="442" y="470" font-size="9" font-weight="bold" fill="#ba1a1a">[Timeout > 2 Jam Tanpa Bukti]</text>
+
+      <!-- Path Lanjut Bayar: D2 [Transfer & Unggah] -> W4 -->
+      <line x1="155" y1="586" x2="155" y2="665" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+      <text x="162" y="625" class="edge-label" fill="#0f5238">[Transfer &amp; Bayar]</text>
+
+      <!-- Node W4 (Wisatawan Unggah Bukti Bayar) -->
+      <g class="act-node" data-title="Unggah Bukti Transfer (UC-04)" data-desc="Wisatawan mentransfer via ATM/m-Banking, lalu mengunggah foto struk/tangkapan layar transfer (JPG/PNG/WebP) di halaman e-ticket.">
+        <rect x="65" y="665" width="180" height="52" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="155" y="687" text-anchor="middle" class="node-title" fill="#0f5238">Transfer Rekening Bank &amp;</text>
+        <text x="155" y="702" text-anchor="middle" class="node-title" fill="#0f5238">Unggah Bukti Pembayaran</text>
+      </g>
+
+      <!-- Connect: W4 -> S4 -->
+      <line x1="245" y1="691" x2="335" y2="691" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Node S4 (Sistem Simpan Bukti) -->
+      <g class="act-node" data-title="Simpan Bukti Pembayaran" data-desc="Sistem menyimpan file bukti pembayaran secara aman, mencatat timestamp unggah, dan memunculkan badge notifikasi verifikasi di Dasbor Admin.">
+        <rect x="335" y="665" width="200" height="52" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="435" y="687" text-anchor="middle" class="node-title" fill="#0f5238">Simpan Bukti Transfer &amp;</text>
+        <text x="435" y="702" text-anchor="middle" class="node-title" fill="#0f5238">Kirim Antrean ke Dasbor Admin</text>
+      </g>
+
+      <!-- Connect: S4 -> AD1 (Admin) -->
+      <line x1="535" y1="691" x2="625" y2="691" stroke="#1a5276" stroke-width="1.6" marker-end="url(#arr-blue)" />
+
+      <!-- Node AD1 (Admin Tinjau Bukti) -->
+      <g class="act-node" data-title="Tinjau Bukti Transfer (UC-07)" data-desc="Admin membuka panel /admin/bookings untuk membandingkan nominal mutasi bank dengan rincian tiket yang dipesan.">
+        <rect x="625" y="665" width="180" height="52" rx="10" fill="#ffffff" stroke="#1a5276" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="715" y="687" text-anchor="middle" class="node-title" fill="#1a5276">Buka Menu Verifikasi &amp;</text>
+        <text x="715" y="702" text-anchor="middle" class="node-title" fill="#1a5276">Periksa Keabsahan Bukti</text>
+      </g>
+
+      <!-- Connect: AD1 -> Decision D3 -->
+      <line x1="715" y1="717" x2="715" y2="745" stroke="#1a5276" stroke-width="1.6" marker-end="url(#arr-blue)" />
+
+      <!-- Decision D3: Bukti Valid? -->
+      <g class="act-node" data-title="Keputusan Verifikasi Bukti" data-desc="Jika bukti buram/salah nominal, admin menolak dengan catatan. Jika sah, admin menyetujui pembayaran.">
+        <polygon points="715,745 765,772 715,800 665,772" fill="#d8eaf9" stroke="#1a5276" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="715" y="770" text-anchor="middle" class="decision-label" fill="#1a5276">Bukti</text>
+        <text x="715" y="782" text-anchor="middle" class="decision-label" fill="#1a5276">Valid?</text>
+      </g>
+
+      <!-- Branch D3 [Ditolak / Bukti Salah] -> Loop back ke Wisatawan -->
+      <path d="M 665,772 L 545,772 L 545,740 L 210,740 L 210,717" fill="none" stroke="#ba1a1a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+      <text x="560" y="764" class="edge-label" fill="#ba1a1a">[Ditolak: Catat Alasan &amp; Minta Upload Ulang]</text>
+
+      <!-- Branch D3 [Valid / Diterima] -> S5 (Ubah PAID) -->
+      <path d="M 715,800 L 715,845 L 535,845" fill="none" stroke="#1a5276" stroke-width="1.6" marker-end="url(#arr-green)" />
+      <text x="722" y="825" class="edge-label" fill="#1a5276">[Valid / Diterima]</text>
+
+      <!-- Node S5 (Sistem Terbitkan E-Ticket PAID) -->
+      <g class="act-node" data-title="Terbitkan E-Ticket &amp; QR Code HMAC (UC-05)" data-desc="Sistem mengubah status menjadi PAID, membuat payload QR dengan tanda tangan HMAC rahasia untuk pencegahan tiket palsu, dan mengaktifkan tiket offline di Service Worker PWA.">
+        <rect x="335" y="820" width="200" height="54" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="435" y="842" text-anchor="middle" class="node-title" fill="#0f5238">Ubah Status menjadi PAID,</text>
+        <text x="435" y="857" text-anchor="middle" class="node-title" fill="#0f5238">Generate QR HMAC &amp; E-Ticket</text>
+        <text x="435" y="869" text-anchor="middle" class="node-sub" fill="#3e6652">(Cache PWA untuk Akses Offline)</text>
+      </g>
+
+      <!-- Connect: S5 -> W5 -->
+      <line x1="335" y1="847" x2="245" y2="847" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Node W5 (Wisatawan Simpan E-Ticket) -->
+      <g class="act-node" data-title="Akses &amp; Simpan E-Ticket (UC-05)" data-desc="Wisatawan melihat QR Code aktif, menyimpan tangkapan layar atau mengandalkan cache PWA saat sinyal di lembah Pakkalolo terputus.">
+        <rect x="65" y="822" width="180" height="50" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="155" y="844" text-anchor="middle" class="node-title" fill="#0f5238">E-Ticket Aktif (PAID)</text>
+        <text x="155" y="859" text-anchor="middle" class="node-sub" fill="#0f5238">Siap Digunakan di Loket Gerbang</text>
+      </g>
+
+      <!-- ==================================================== -->
+      <!-- FASE 3: KUNJUNGAN, CHECK-IN & SINKRONISASI           -->
+      <!-- ==================================================== -->
+
+      <!-- Connect: W5 -> W6 (Hari Kunjungan) -->
+      <line x1="155" y1="872" x2="155" y2="1000" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+      <text x="162" y="930" font-size="9" fill="#3e6652" font-style="italic">Hari H Kunjungan</text>
+
+      <!-- Node W6 (Wisatawan Tiba di Loket) -->
+      <g class="act-node" data-title="Kedatangan Wisatawan di Kawasan" data-desc="Wisatawan tiba di pos gerbang masuk Wisata Pakkalolo dan menunjukkan QR Code pada layar smartphone atau bukti cetak.">
+        <rect x="65" y="1000" width="180" height="50" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="155" y="1022" text-anchor="middle" class="node-title" fill="#0f5238">Tiba di Pos Masuk &amp;</text>
+        <text x="155" y="1037" text-anchor="middle" class="node-title" fill="#0f5238">Tunjukkan QR E-Ticket</text>
+      </g>
+
+      <!-- Connect: W6 -> OP1 (Operator Gerbang) -->
+      <path d="M 245,1025 L 895,1025" fill="none" stroke="#855231" stroke-width="1.6" marker-end="url(#arr-brown)" />
+
+      <!-- Node OP1 (Operator Scan QR) -->
+      <g class="act-node" data-title="Pemindaian QR Gerbang (UC-11)" data-desc="Petugas gerbang memindai QR e-ticket menggunakan kamera perangkat di panel /operator atau mengetikkan kode booking secara manual bila kamera terhalang.">
+        <rect x="895" y="1000" width="170" height="50" rx="10" fill="#ffffff" stroke="#855231" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="980" y="1022" text-anchor="middle" class="node-title" fill="#855231">Scan QR Code Pengunjung</text>
+        <text x="980" y="1037" text-anchor="middle" class="node-title" fill="#855231">(atau Input Kode Manual)</text>
+      </g>
+
+      <!-- Connect: OP1 -> S6 (Validasi HMAC) -->
+      <path d="M 980,1050 L 980,1085 L 535,1085" fill="none" stroke="#855231" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Node S6 (Sistem Validasi Tiket) -->
+      <g class="act-node" data-title="Validasi Kriptografi HMAC &amp; Tanggal" data-desc="Sistem memverifikasi signature HMAC, memastikan tanggal kunjungan cocok dengan hari ini, dan memastikan tiket belum pernah di-check-in sebelumnya.">
+        <rect x="335" y="1060" width="200" height="52" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="435" y="1082" text-anchor="middle" class="node-title" fill="#0f5238">Verifikasi Hash HMAC, Status</text>
+        <text x="435" y="1097" text-anchor="middle" class="node-title" fill="#0f5238">&amp; Kesesuaian Tanggal Kunjungan</text>
+      </g>
+
+      <!-- Connect: S6 -> Decision D4 -->
+      <line x1="435" y1="1112" x2="435" y2="1140" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Decision D4: Tiket Valid & Sesuai? -->
+      <g class="act-node" data-title="Keputusan Validitas Check-In" data-desc="Jika tiket palsu, tanggal tidak sesuai, atau sudah berstatus CHECKED_IN, sistem menolak check-in.">
+        <polygon points="435,1140 485,1168 435,1196 385,1168" fill="#fce8d5" stroke="#855231" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="435" y="1165" text-anchor="middle" class="decision-label">Tiket Valid</text>
+        <text x="435" y="1177" text-anchor="middle" class="decision-label">&amp; Hari Ini?</text>
+      </g>
+
+      <!-- Branch D4 [Tidak / Ditolak] -> OP_Tolak -->
+      <path d="M 485,1168 L 895,1168" fill="none" stroke="#ba1a1a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+      <text x="590" y="1160" class="edge-label" fill="#ba1a1a">[Tidak Valid / Tiket Hangus / Sudah Masuk]</text>
+
+      <g class="act-node" data-title="Peringatan Check-in Gagal" data-desc="Layar operator berkedip merah dengan pesan error spesifik, akses masuk ditolak.">
+        <rect x="895" y="1146" width="170" height="44" rx="8" fill="#fdf2f2" stroke="#ba1a1a" stroke-width="1.4" />
+        <text x="980" y="1165" text-anchor="middle" class="node-title" fill="#ba1a1a">Peringatan: Check-In Ditolak</text>
+        <text x="980" y="1178" text-anchor="middle" class="node-sub" fill="#ba1a1a">(Tiket Tidak Sah / Expired)</text>
+      </g>
+
+      <!-- Connect OP_Tolak -> End 3 -->
+      <line x1="980" y1="1190" x2="980" y2="1215" stroke="#ba1a1a" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+      <circle cx="980" cy="1225" r="9" fill="#ffffff" stroke="#ba1a1a" stroke-width="2" />
+      <circle cx="980" cy="1225" r="5" fill="#ba1a1a" />
+
+      <!-- Branch D4 [Ya / Sah] -> S7 (Catat CHECKED_IN) -->
+      <line x1="435" y1="1196" x2="435" y2="1245" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+      <text x="442" y="1225" class="edge-label" fill="#0f5238">[Sah / Valid]</text>
+
+      <!-- Node S7 (Sistem Catat Kunjungan) -->
+      <g class="act-node" data-title="Pencatatan Status CHECKED_IN" data-desc="Status tiket diperbarui menjadi CHECKED_IN beserta jam check-in riil, data tersimpan di log lokal dan database server.">
+        <rect x="335" y="1245" width="200" height="52" rx="10" fill="#ffffff" stroke="#0f5238" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="435" y="1267" text-anchor="middle" class="node-title" fill="#0f5238">Ubah Status CHECKED_IN &amp;</text>
+        <text x="435" y="1282" text-anchor="middle" class="node-title" fill="#0f5238">Catat Jam Kunjungan Riil</text>
+      </g>
+
+      <!-- Connect S7 -> OP2 & AD2 (Fork Sync) -->
+      <!-- To Operator: Berhasil Masuk -->
+      <path d="M 535,1271 L 895,1271" fill="none" stroke="#855231" stroke-width="1.6" marker-end="url(#arr-brown)" />
+
+      <!-- To Admin: Realtime Dashboard Update -->
+      <path d="M 535,1285 L 625,1285" fill="none" stroke="#1a5276" stroke-width="1.6" marker-end="url(#arr-blue)" />
+
+      <!-- Node OP2 (Operator Konfirmasi Masuk) -->
+      <g class="act-node" data-title="Konfirmasi Check-In Berhasil" data-desc="Layar pos gerbang menampilkan data pengunjung (nama, jumlah orang, sewa gazebo) dengan badge hijau, dan wisatawan dipersilakan masuk kawasan wisata.">
+        <rect x="895" y="1248" width="170" height="48" rx="10" fill="#ffffff" stroke="#855231" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="980" y="1270" text-anchor="middle" class="node-title" fill="#855231">Konfirmasi Berhasil &amp;</text>
+        <text x="980" y="1284" text-anchor="middle" class="node-title" fill="#855231">Persilakan Wisatawan Masuk</text>
+      </g>
+
+      <!-- Node AD2 (Admin Laporan Update) -->
+      <g class="act-node" data-title="Sinkronisasi Dasbor &amp; Laporan (UC-10)" data-desc="Angka wisatawan hari ini, statistik per jam, dan kalkulasi rekapitulasi pada Dasbor Admin terupdate otomatis secara real-time.">
+        <rect x="625" y="1262" width="180" height="48" rx="10" fill="#ffffff" stroke="#1a5276" stroke-width="1.6" filter="url(#shadow)" />
+        <text x="715" y="1283" text-anchor="middle" class="node-title" fill="#1a5276">Dasbor &amp; Rekap Laporan</text>
+        <text x="715" y="1297" text-anchor="middle" class="node-title" fill="#1a5276">Terupdate Otomatis (Realtime)</text>
+      </g>
+
+      <!-- Final Node: Wisatawan Menikmati Kawasan (End) -->
+      <path d="M 980,1296 L 980,1360 L 535,1360" fill="none" stroke="#0f5238" stroke-width="1.6" />
+      <line x1="715" y1="1310" x2="715" y2="1360" stroke="#1a5276" stroke-width="1.6" />
+      <line x1="535" y1="1360" x2="535" y2="1395" stroke="#0f5238" stroke-width="1.6" marker-end="url(#arr-green)" />
+
+      <!-- Final Bullseye Node -->
+      <g class="act-node" data-title="Alur Selesai (Success End Node)" data-desc="Kunjungan wisatawan selesai tercatat di sistem, data valid untuk pelaporan berkala dan rekapitulasi pendapatan PAD daerah.">
+        <circle cx="535" cy="1415" r="16" fill="#ffffff" stroke="#0f5238" stroke-width="2.5" />
+        <circle cx="535" cy="1415" r="9" fill="#0f5238" />
+        <text x="562" y="1419" font-size="11" font-weight="bold" fill="#0f5238">Kunjungan Berhasil Tercatat (Selesai)</text>
+      </g>
+
+      <!-- ==================================================== -->
+      <!-- ALUR PENDUKUNG: LAPOR KERUSAKAN FASILITAS (UC-12)    -->
+      <!-- ==================================================== -->
+      <rect x="585" y="990" width="245" height="135" rx="10" fill="#fffcf7" stroke="#e0c2a5" stroke-width="1.2" stroke-dasharray="3,3" />
+      <text x="707" y="1010" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#855231">⚡ Alur Sinkronisasi Fasilitas (UC-12)</text>
+
+      <path d="M 895,1035 L 815,1035" fill="none" stroke="#855231" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#arr-brown)" />
+
+      <g class="act-node" data-title="Operator Lapor Kerusakan Unit" data-desc="Bila gazebo/tenda rusak di lapangan, operator menginput units_maintenance di panel gerbang.">
+        <rect x="600" y="1020" width="215" height="34" rx="6" fill="#ffffff" stroke="#855231" stroke-width="1.2" />
+        <text x="707" y="1036" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#855231">Operator Input Unit Rusak Lapangan</text>
+        <text x="707" y="1048" text-anchor="middle" font-size="8.5" fill="#855231">(/operator units_maintenance)</text>
+      </g>
+
+      <line x1="707" y1="1054" x2="707" y2="1075" stroke="#855231" stroke-width="1.2" marker-end="url(#arr-brown)" />
+
+      <g class="act-node" data-title="Kapasitas Publik Dipotong Otomatis" data-desc="Kapasitas sewa publik di form booking otomatis berkurang, mencegah overbooking fasilitas rusak. Admin memantau di dasbor &amp; memulihkan status setelah diperbaiki.">
+        <rect x="600" y="1075" width="215" height="40" rx="6" fill="#ffffff" stroke="#1a5276" stroke-width="1.2" />
+        <text x="707" y="1091" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1a5276">Kapasitas Publik Dipotong Otomatis</text>
+        <text x="707" y="1104" text-anchor="middle" font-size="8.5" fill="#1a5276">&amp; Notifikasi Alert Muncul di Dasbor Admin</text>
+      </g>
+
+    </svg>
+  </div>
+
+  <!-- Legend Card -->
+  <div class="legend-card">
+    <div class="legend-item">
+      <circle cx="9" cy="9" r="8" fill="#0f5238" style="display:inline-block; vertical-align:middle;"></circle>
+      <svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#0f5238"/></svg>
+      <span>Titik Mulai (Start Node)</span>
+    </div>
+    <div class="legend-item">
+      <svg width="20" height="20"><circle cx="10" cy="10" r="8" fill="#fff" stroke="#0f5238" stroke-width="2"/><circle cx="10" cy="10" r="4.5" fill="#0f5238"/></svg>
+      <span>Titik Akhir (End / Final Node)</span>
+    </div>
+    <div class="legend-item">
+      <svg width="22" height="16"><rect x="1" y="1" width="20" height="14" rx="3" fill="#fff" stroke="#0f5238" stroke-width="1.5"/></svg>
+      <span>Aktivitas / Proses (Activity)</span>
+    </div>
+    <div class="legend-item">
+      <svg width="20" height="20"><polygon points="10,2 18,10 10,18 2,10" fill="#fdf0d5" stroke="#855231" stroke-width="1.5"/></svg>
+      <span>Keputusan (Decision / Branch)</span>
+    </div>
+    <div class="legend-item">
+      <svg width="28" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#0f5238" stroke-width="2"/><polygon points="20,2 26,5 20,8" fill="#0f5238"/></svg>
+      <span>Alur Utama (Control Flow)</span>
+    </div>
+    <div class="legend-item">
+      <svg width="28" height="10"><line x1="0" y1="5" x2="22" y2="5" stroke="#ba1a1a" stroke-width="1.8" stroke-dasharray="4,2"/><polygon points="20,2 26,5 20,8" fill="#ba1a1a"/></svg>
+      <span>Jalur Pengecualian / Batal / Ditolak</span>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    💡 Arahkan kursor (hover) pada kotak aktivitas atau intan keputusan untuk membaca detail penjelasan logis sistem.<br/>
+    Sistem Informasi Manajemen &amp; Reservasi Wisata Pakkalolo Ecotourism &bull; Palopo, Sulawesi Selatan.
+  </p>
+
+  <!-- Floating Tooltip -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- Hidden canvas for image export -->
+  <canvas id="export-canvas"></canvas>
+
+  <script>
+    // Tooltip interactivity
+    const tooltip = document.getElementById('tooltip');
+    document.querySelectorAll('.act-node').forEach(node => {
+      node.addEventListener('mousemove', e => {
+        const title = node.getAttribute('data-title');
+        const desc  = node.getAttribute('data-desc');
+        if (!title) return;
+        tooltip.innerHTML = `<strong>${title}</strong><div style="margin-top:4px; opacity:0.9;">${desc}</div>`;
+        tooltip.style.display = 'block';
+        tooltip.style.left = Math.min(e.clientX + 16, window.innerWidth - 340) + 'px';
+        tooltip.style.top  = (e.clientY + 12) + 'px';
+      });
+      node.addEventListener('mouseleave', () => {
+        tooltip.style.display = 'none';
+      });
+    });
+
+    // High-Resolution PNG Exporter
+    function exportToPNG() {
+      const svg = document.getElementById('activity-svg');
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const canvas = document.getElementById('export-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const img = new Image();
+      // 2x resolution scale for crystal-clear Word report print
+      const scale = 2;
+      canvas.width = 1120 * scale;
+      canvas.height = 1480 * scale;
+
+      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      const URL = window.URL || window.webkitURL || window;
+      const blobURL = URL.createObjectURL(svgBlob);
+
+      img.onload = function() {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(blobURL);
+
+        const pngURL = canvas.toDataURL('image/png');
+        const downloadLink = document.createElement('a');
+        downloadLink.download = 'activity-diagram-wisata-pakkalolo.png';
+        downloadLink.href = pngURL;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      };
+
+      img.src = blobURL;
+    }
+  </script>
+</body>
+</html>

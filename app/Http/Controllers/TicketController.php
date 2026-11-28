@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\Setting;
+use App\Services\TicketToken;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class TicketController extends Controller
+{
+    /**
+     * Halaman e-ticket publik (akses via kode booking).
+     */
+    public function show(Booking $booking): View
+    {
+        $booking->load(['items.ticketType', 'items.facility', 'payments']);
+
+        return view('ticket', [
+            'booking' => $booking,
+            'bankAccount' => Setting::get('bank_account', ''),
+            'qr' => TicketToken::forBooking($booking),
+        ]);
+    }
+
+    /**
+     * Unggah bukti transfer untuk booking pending.
+     */
+    public function uploadPembayaran(Request $request, Booking $booking): RedirectResponse
+    {
+        $validated = $request->validate([
+            'bukti' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        abort_unless($booking->status === 'pending', 403, 'Booking ini tidak sedang menunggu pembayaran.');
+
+        $path = $validated['bukti']->store('payments', 'public');
+
+        $booking->payments()->create([
+            'amount' => $booking->total_amount,
+            'proof_image_path' => $path,
+        ]);
+
+        return back()->with('status', 'Bukti pembayaran terkirim, menunggu verifikasi admin.');
+    }
+}

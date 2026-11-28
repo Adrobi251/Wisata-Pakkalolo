@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Use Case Diagram — Wisata Pakkalolo Ecotourism</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f7f4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f5238;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: #3e6652;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .diagram-wrap {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(15,82,56,0.10);
+      border: 1.5px solid #c5ddd2;
+      padding: 24px 16px;
+      max-width: 1050px;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg {
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      background: #0f5238;
+      color: white;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      max-width: 280px;
+      pointer-events: none;
+      display: none;
+      z-index: 999;
+      line-height: 1.4;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+
+    .legend {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      font-size: 0.78rem;
+      color: #3e6652;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 32px;
+      height: 2px;
+      background: #555;
+    }
+
+    .legend-dashed {
+      width: 32px;
+      height: 2px;
+      border-top: 2px dashed #0f5238;
+    }
+
+    .legend-label {
+      color: #333;
+      font-weight: 500;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 0.72rem;
+      color: #6b7c74;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌿 Use Case Diagram — Sistem Reservasi Wisata Pakkalolo</h1>
+  <p class="subtitle">13 Use Case · 3 Aktor · Kawasan Konservasi &amp; Wisata Alam Palopo-Luwu</p>
+
+  <div class="diagram-wrap">
+    <svg id="ucd" viewBox="0 0 1000 720" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:1000px;">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#555" />
+        </marker>
+        <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#0f5238" />
+        </marker>
+        <marker id="arr-orange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#855231" />
+        </marker>
+        <style>
+          .uc-ellipse { cursor: pointer; transition: filter 0.15s; }
+          .uc-ellipse:hover { filter: drop-shadow(0 0 6px rgba(15,82,56,0.45)); }
+          .uc-label { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 10.5px; fill: #0a3826; font-weight: 600; pointer-events: none; }
+          .uc-code  { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 9px;   fill: #3e6652; pointer-events: none; }
+          .actor-label { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #0f5238; }
+          .assoc { stroke: #555; stroke-width: 1.4; fill: none; }
+          .assoc-inc { stroke: #0f5238; stroke-width: 1.3; stroke-dasharray: 6,3; fill: none; }
+          .assoc-ext { stroke: #855231; stroke-width: 1.3; stroke-dasharray: 4,3; fill: none; }
+          .rel-label { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 9px; fill: #663e16; }
+          .sys-box { fill: #f3fbf6; stroke: #0f5238; stroke-width: 2; rx: 14; }
+          .sys-title { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #0f5238; }
+        </style>
+      </defs>
+
+      <!-- ===== SYSTEM BOUNDARY ===== -->
+      <rect x="200" y="50" width="600" height="650" rx="14" class="sys-box" />
+      <text x="500" y="76" text-anchor="middle" class="sys-title">« Sistem »  Reservasi &amp; Manajemen Wisata Pakkalolo</text>
+
+      <!-- ===== ACTOR: WISATAWAN (left) ===== -->
+      <!-- stick figure -->
+      <circle cx="80" cy="175" r="18" fill="#e8f5ee" stroke="#0f5238" stroke-width="2"/>
+      <line x1="80" y1="193" x2="80" y2="250" stroke="#0f5238" stroke-width="2.2"/>
+      <line x1="80" y1="210" x2="52" y2="235" stroke="#0f5238" stroke-width="2.2"/>
+      <line x1="80" y1="210" x2="108" y2="235" stroke="#0f5238" stroke-width="2.2"/>
+      <line x1="80" y1="250" x2="58"  y2="285" stroke="#0f5238" stroke-width="2.2"/>
+      <line x1="80" y1="250" x2="102" y2="285" stroke="#0f5238" stroke-width="2.2"/>
+      <text x="80" y="305" text-anchor="middle" class="actor-label">Wisatawan</text>
+
+      <!-- ===== ACTOR: ADMIN (right) ===== -->
+      <circle cx="920" cy="250" r="18" fill="#e8f5ee" stroke="#0f5238" stroke-width="2"/>
+      <line x1="920" y1="268" x2="920" y2="325" stroke="#0f5238" stroke-width="2.2"/>
+      <line x1="920" y1="285" x2="892" y2="310" stroke="#0f5238" stroke-width="2.2"/>
+      <line x1="920" y1="285" x2="948" y2="310" stroke="#0f5238" stroke-width="2.2"/>
+      <line x1="920" y1="325" x2="898" y2="360" stroke="#0f5238" stroke-width="2.2"/>
+      <line x1="920" y1="325" x2="942" y2="360" stroke="#0f5238" stroke-width="2.2"/>
+      <text x="920" y="380" text-anchor="middle" class="actor-label">Admin</text>
+
+      <!-- ===== ACTOR: OPERATOR GERBANG (bottom-right of diagram) ===== -->
+      <circle cx="920" cy="510" r="18" fill="#fff3ea" stroke="#855231" stroke-width="2"/>
+      <line x1="920" y1="528" x2="920" y2="585" stroke="#855231" stroke-width="2.2"/>
+      <line x1="920" y1="545" x2="892" y2="570" stroke="#855231" stroke-width="2.2"/>
+      <line x1="920" y1="545" x2="948" y2="570" stroke="#855231" stroke-width="2.2"/>
+      <line x1="920" y1="585" x2="898" y2="620" stroke="#855231" stroke-width="2.2"/>
+      <line x1="920" y1="585" x2="942" y2="620" stroke="#855231" stroke-width="2.2"/>
+      <text x="920" y="640" text-anchor="middle" class="actor-label" style="fill:#855231;">Operator Gerbang</text>
+
+      <!-- ================================================================ -->
+      <!--  USE CASES — columns: left col x≈310, right col x≈650           -->
+      <!-- ================================================================ -->
+
+      <!-- UC-01 Melihat Informasi, Tarif & Galeri -->
+      <ellipse id="uc01" cx="330" cy="130" rx="118" ry="28" fill="#d4eddf" stroke="#0f5238" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-01 · Melihat Informasi, Tarif &amp; Galeri"
+        data-desc="Wisatawan melihat informasi kawasan, tarif tiket, dan galeri foto. Rute: /informasi, /tarif, /galeri" />
+      <text x="330" y="126" text-anchor="middle" class="uc-label">Melihat Informasi, Tarif</text>
+      <text x="330" y="138" text-anchor="middle" class="uc-label">&amp; Galeri</text>
+      <text x="330" y="149" text-anchor="middle" class="uc-code">UC-01</text>
+
+      <!-- UC-02 Memeriksa Ketersediaan Kuota -->
+      <ellipse id="uc02" cx="330" cy="210" rx="118" ry="28" fill="#d4eddf" stroke="#0f5238" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-02 · Memeriksa Ketersediaan Kuota"
+        data-desc="Wisatawan melihat sisa kuota tanggal kunjungan. Rute: / (kartu kuota), api/ketersediaan" />
+      <text x="330" y="206" text-anchor="middle" class="uc-label">Memeriksa Ketersediaan</text>
+      <text x="330" y="218" text-anchor="middle" class="uc-label">Kuota</text>
+      <text x="330" y="229" text-anchor="middle" class="uc-code">UC-02</text>
+
+      <!-- UC-03 Membuat Reservasi -->
+      <ellipse id="uc03" cx="330" cy="295" rx="118" ry="28" fill="#d4eddf" stroke="#0f5238" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-03 · Membuat Reservasi Tiket &amp; Fasilitas"
+        data-desc="Wisatawan memilih tanggal, jumlah tiket, fasilitas, dan mengisi data kontak. Booking tersimpan berstatus PENDING. Rute: /booking" />
+      <text x="330" y="291" text-anchor="middle" class="uc-label">Membuat Reservasi</text>
+      <text x="330" y="303" text-anchor="middle" class="uc-label">Tiket &amp; Fasilitas</text>
+      <text x="330" y="314" text-anchor="middle" class="uc-code">UC-03</text>
+
+      <!-- UC-04 Mengunggah Bukti Transfer -->
+      <ellipse id="uc04" cx="330" cy="380" rx="118" ry="28" fill="#d4eddf" stroke="#0f5238" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-04 · Mengunggah Bukti Transfer"
+        data-desc="Wisatawan mengunggah foto/gambar bukti transfer pembayaran pada halaman e-ticket. Rute: /ticket/{kode}/pembayaran" />
+      <text x="330" y="376" text-anchor="middle" class="uc-label">Mengunggah Bukti</text>
+      <text x="330" y="388" text-anchor="middle" class="uc-label">Transfer</text>
+      <text x="330" y="399" text-anchor="middle" class="uc-code">UC-04</text>
+
+      <!-- UC-05 Melihat & Simpan E-Ticket Offline -->
+      <ellipse id="uc05" cx="330" cy="465" rx="118" ry="28" fill="#d4eddf" stroke="#0f5238" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-05 · Melihat &amp; Menyimpan E-Ticket Offline"
+        data-desc="Wisatawan melihat e-ticket (QR + kode booking) dan menyimpannya secara offline via PWA. Rute: /ticket/{kode}, /tiket" />
+      <text x="330" y="461" text-anchor="middle" class="uc-label">Melihat &amp; Simpan</text>
+      <text x="330" y="473" text-anchor="middle" class="uc-label">E-Ticket Offline</text>
+      <text x="330" y="484" text-anchor="middle" class="uc-code">UC-05</text>
+
+      <!-- UC-06 Membatalkan Reservasi -->
+      <ellipse id="uc06" cx="330" cy="550" rx="118" ry="28" fill="#d4eddf" stroke="#0f5238" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-06 · Membatalkan Reservasi (PENDING)"
+        data-desc="Wisatawan membatalkan booking selama masih berstatus PENDING. Kuota tanggal kunjungan dilepas otomatis. Rute: /ticket/{kode}/batal" />
+      <text x="330" y="546" text-anchor="middle" class="uc-label">Membatalkan Reservasi</text>
+      <text x="330" y="558" text-anchor="middle" class="uc-label">(PENDING)</text>
+      <text x="330" y="569" text-anchor="middle" class="uc-code">UC-06</text>
+
+      <!-- UC-07 Verifikasi Bukti Transfer -->
+      <ellipse id="uc07" cx="660" cy="150" rx="118" ry="28" fill="#d8eaf9" stroke="#1a5276" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-07 · Memverifikasi / Menolak Bukti Transfer"
+        data-desc="Admin memeriksa bukti transfer yang diunggah wisatawan. Jika diterima → status PAID; jika ditolak → tetap PENDING. Rute: /admin/bookings" />
+      <text x="660" y="146" text-anchor="middle" class="uc-label">Memverifikasi / Menolak</text>
+      <text x="660" y="158" text-anchor="middle" class="uc-label">Bukti Transfer</text>
+      <text x="660" y="169" text-anchor="middle" class="uc-code">UC-07</text>
+
+      <!-- UC-08 Mengelola Kuota Harian -->
+      <ellipse id="uc08" cx="660" cy="240" rx="118" ry="28" fill="#d8eaf9" stroke="#1a5276" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-08 · Mengelola Kuota Harian"
+        data-desc="Admin mengatur kapasitas harian kunjungan wisatawan per tanggal. Rute: /admin/kuota" />
+      <text x="660" y="236" text-anchor="middle" class="uc-label">Mengelola Kuota</text>
+      <text x="660" y="248" text-anchor="middle" class="uc-label">Harian</text>
+      <text x="660" y="259" text-anchor="middle" class="uc-code">UC-08</text>
+
+      <!-- UC-09 Mengelola Master Data -->
+      <ellipse id="uc09" cx="660" cy="330" rx="118" ry="28" fill="#d8eaf9" stroke="#1a5276" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-09 · Mengelola Master Data"
+        data-desc="Admin mengelola data master: tiket, fasilitas &amp; pemeliharaan, galeri, pengumuman, pengaturan. Rute: /admin/master" />
+      <text x="660" y="326" text-anchor="middle" class="uc-label">Mengelola Master Data</text>
+      <text x="660" y="338" text-anchor="middle" class="uc-label">(Tiket, Fasilitas, Galeri...)</text>
+      <text x="660" y="349" text-anchor="middle" class="uc-code">UC-09</text>
+
+      <!-- UC-10 Laporan Kunjungan -->
+      <ellipse id="uc10" cx="660" cy="415" rx="118" ry="28" fill="#d8eaf9" stroke="#1a5276" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-10 · Melihat &amp; Mengunduh Laporan Kunjungan"
+        data-desc="Admin melihat laporan kunjungan harian/bulanan dan mengunduhnya dalam format CSV. Rute: /admin/laporan" />
+      <text x="660" y="411" text-anchor="middle" class="uc-label">Melihat &amp; Unduh Laporan</text>
+      <text x="660" y="423" text-anchor="middle" class="uc-label">Kunjungan</text>
+      <text x="660" y="434" text-anchor="middle" class="uc-code">UC-10</text>
+
+      <!-- UC-11 Pindai QR & Check-In -->
+      <ellipse id="uc11" cx="660" cy="510" rx="118" ry="28" fill="#fce8d5" stroke="#855231" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-11 · Memindai QR &amp; Melakukan Check-In"
+        data-desc="Operator gerbang memindai QR e-ticket wisatawan. Aplikasi memvalidasi kode, tanggal, dan tanda tangan HMAC → status CHECKED_IN. Rute: /operator" />
+      <text x="660" y="506" text-anchor="middle" class="uc-label">Memindai QR &amp;</text>
+      <text x="660" y="518" text-anchor="middle" class="uc-label">Melakukan Check-In</text>
+      <text x="660" y="529" text-anchor="middle" class="uc-code">UC-11</text>
+
+      <!-- UC-12 Lapor & Kelola Kerusakan (shared) -->
+      <ellipse id="uc12" cx="660" cy="600" rx="118" ry="32" fill="#fce8d5" stroke="#855231" stroke-width="2" class="uc-ellipse"
+        data-title="UC-12 · Lapor &amp; Kelola Kerusakan Unit Fasilitas"
+        data-desc="Operator menginput units_maintenance di lapangan → ketersediaan publik berkurang otomatis. Admin memantau dashboard &amp; menyatakan unit selesai diperbaiki di Master Data. Rute: /operator, /admin/master" />
+      <text x="660" y="593" text-anchor="middle" class="uc-label">Lapor &amp; Kelola Kerusakan</text>
+      <text x="660" y="605" text-anchor="middle" class="uc-label">Unit Fasilitas</text>
+      <text x="660" y="619" text-anchor="middle" class="uc-code">UC-12 · Operator &amp; Admin</text>
+
+      <!-- UC-13 Kelola Akun Pengguna -->
+      <ellipse id="uc13" cx="660" cy="678" rx="118" ry="28" fill="#d8eaf9" stroke="#1a5276" stroke-width="1.5" class="uc-ellipse"
+        data-title="UC-13 · Mengelola Akun Pengguna"
+        data-desc="Admin membuat, mengubah, atau menghapus akun admin dan operator. Wisatawan mendaftar mandiri via /register. Rute: /admin/pengguna" />
+      <text x="660" y="674" text-anchor="middle" class="uc-label">Mengelola Akun</text>
+      <text x="660" y="686" text-anchor="middle" class="uc-label">Pengguna</text>
+      <text x="660" y="697" text-anchor="middle" class="uc-code">UC-13</text>
+
+      <!-- ================================================================ -->
+      <!--  ASSOCIATIONS: Wisatawan → UC-01..06                              -->
+      <!-- ================================================================ -->
+      <line x1="140" y1="207" x2="212" y2="140" class="assoc"/>
+      <line x1="140" y1="215" x2="212" y2="215" class="assoc"/>
+      <line x1="140" y1="222" x2="212" y2="290" class="assoc"/>
+      <line x1="140" y1="230" x2="212" y2="372" class="assoc"/>
+      <line x1="140" y1="237" x2="212" y2="455" class="assoc"/>
+      <line x1="140" y1="244" x2="212" y2="541" class="assoc"/>
+
+      <!-- ================================================================ -->
+      <!--  ASSOCIATIONS: Admin → UC-07..10, UC-12, UC-13                   -->
+      <!-- ================================================================ -->
+      <line x1="860" y1="268" x2="778" y2="163" class="assoc"/>
+      <line x1="860" y1="275" x2="778" y2="248" class="assoc"/>
+      <line x1="860" y1="282" x2="778" y2="333" class="assoc"/>
+      <line x1="860" y1="290" x2="778" y2="418" class="assoc"/>
+      <!-- Admin ↔ UC-12 -->
+      <line x1="860" y1="300" x2="778" y2="600" class="assoc"/>
+      <!-- Admin → UC-13 -->
+      <line x1="860" y1="308" x2="778" y2="678" class="assoc"/>
+
+      <!-- ================================================================ -->
+      <!--  ASSOCIATIONS: Operator → UC-11, UC-12                           -->
+      <!-- ================================================================ -->
+      <line x1="860" y1="520" x2="778" y2="514" class="assoc" style="stroke:#855231;"/>
+      <line x1="860" y1="528" x2="778" y2="600" class="assoc" style="stroke:#855231;"/>
+
+      <!-- ================================================================ -->
+      <!--  INCLUDE / EXTEND Relationships                                   -->
+      <!-- ================================================================ -->
+      <!-- UC-03 <<include>> UC-02 (reservasi perlu cek kuota) -->
+      <line x1="330" y1="267" x2="330" y2="238" class="assoc-inc" marker-end="url(#arr-green)"/>
+      <text x="338" y="256" class="rel-label" style="fill:#0f5238;">«include»</text>
+
+      <!-- UC-04 <<extend>> UC-05 (unggah bukti extend lihat tiket) -->
+      <line x1="330" y1="407" x2="330" y2="437" class="assoc-ext" marker-end="url(#arr-orange)"/>
+      <text x="338" y="425" class="rel-label">«extend»</text>
+
+      <!-- UC-11 <<include>> UC-05 (scan QR → lihat ticket data) - curved -->
+      <path d="M 542 510 Q 500 490 448 480 Q 414 475 395 470" class="assoc-inc" fill="none" marker-end="url(#arr-green)"/>
+      <text x="460" y="488" class="rel-label" style="fill:#0f5238;">«include»</text>
+
+    </svg>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item">
+      <svg width="32" height="14"><circle cx="10" cy="7" r="6" fill="#d4eddf" stroke="#0f5238" stroke-width="1.5"/></svg>
+      <span class="legend-label">Use Case — Wisatawan</span>
+    </div>
+    <div class="legend-item">
+      <svg width="32" height="14"><circle cx="10" cy="7" r="6" fill="#d8eaf9" stroke="#1a5276" stroke-width="1.5"/></svg>
+      <span class="legend-label">Use Case — Admin</span>
+    </div>
+    <div class="legend-item">
+      <svg width="32" height="14"><circle cx="10" cy="7" r="6" fill="#fce8d5" stroke="#855231" stroke-width="1.5"/></svg>
+      <span class="legend-label">Use Case — Operator / Bersama</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-line"></div>
+      <span class="legend-label">Asosiasi</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dashed"></div>
+      <span class="legend-label">«include» / «extend»</span>
+    </div>
+  </div>
+
+  <p class="footer-note">Hover pada elips use case untuk melihat deskripsi singkat · Sistem Reservasi Wisata Pakkalolo Ecotourism, Palopo-Luwu</p>
+
+  <!-- Tooltip element -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    document.querySelectorAll('.uc-ellipse').forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const title = el.getAttribute('data-title');
+        const desc  = el.getAttribute('data-desc');
+        tooltip.innerHTML = `<strong>${title}</strong><br><span style="opacity:.85">${desc}</span>`;
+        tooltip.style.display = 'block';
+        tooltip.style.left = (e.clientX + 14) + 'px';
+        tooltip.style.top  = (e.clientY + 10) + 'px';
+      });
+      el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+    });
+  </script>
+</body>
+</html>
