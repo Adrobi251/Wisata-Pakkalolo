@@ -24,6 +24,7 @@
 /.agents
 /.archify
 /.claude
+/.vercel
 _ide_helper.php
 Homestead.json
 Homestead.yaml

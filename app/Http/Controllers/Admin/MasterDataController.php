@@ -114,7 +114,7 @@ class MasterDataController extends Controller
             'title' => $validated['title'],
             'caption' => $validated['caption'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
-            'image_path' => $validated['image']->store('galleries', 'public'),
+            'image_path' => $validated['image']->store('galleries', config('filesystems.uploads')),
         ]);
 
         return back()->with('status', 'Foto galeri ditambahkan.');
@@ -125,7 +125,7 @@ class MasterDataController extends Controller
      */
     public function destroyGaleri(Gallery $galeri): RedirectResponse
     {
-        Storage::disk('public')->delete($galeri->image_path);
+        Storage::disk(config('filesystems.uploads'))->delete($galeri->image_path);
         $galeri->delete();
 
         return back()->with('status', 'Foto galeri dihapus.');

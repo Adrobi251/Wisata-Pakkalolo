@@ -13,6 +13,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\PushController;
 use App\Http\Controllers\TicketController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'home'])->name('home');
@@ -102,5 +104,15 @@ Route::middleware('auth')->group(function () {
         });
     })->name('dashboard');
 });
+
+Route::get('/cron/run', function (Request $request) {
+    $secret = (string) config('app.cron_secret');
+
+    abort_if($secret === '' || ! hash_equals($secret, (string) $request->query('token')), 403);
+
+    Artisan::call('schedule:run');
+
+    return response()->noContent();
+})->middleware('throttle:12,1')->name('cron.run');
 
 require __DIR__.'/auth.php';

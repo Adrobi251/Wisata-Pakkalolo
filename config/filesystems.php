@@ -17,6 +17,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Upload Disk
+    |--------------------------------------------------------------------------
+    |
+    | Disk tujuan untuk berkas yang diunggah pengguna (bukti transfer, galeri).
+    | Di server tanpa penyimpanan permanen (Vercel), arahkan ke disk "s3".
+    |
+    */
+
+    'uploads' => env('FILESYSTEM_UPLOAD_DISK', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

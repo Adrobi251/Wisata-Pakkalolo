@@ -74,7 +74,7 @@
                     <article class="card !p-0 overflow-hidden flex flex-col justify-between">
                         <div>
                             @if ($facility->photo_path)
-                                <img src="{{ asset('storage/'.$facility->photo_path) }}" alt="{{ $facility->name }}" loading="lazy" class="aspect-[16/9] w-full object-cover">
+                                <img src="{{ Storage::disk(config('filesystems.uploads'))->url($facility->photo_path) }}" alt="{{ $facility->name }}" loading="lazy" class="aspect-[16/9] w-full object-cover">
                             @else
                                 <div class="aspect-[16/9] w-full bg-gradient-to-br from-primary-fixed to-secondary-container flex items-center justify-center text-primary">
                                     <span class="material-symbols-outlined text-[42px]">

@@ -315,7 +315,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3">
             @forelse ($galleries as $gallery)
                 <div class="group relative rounded-2xl bg-surface-container-lowest border border-outline-variant/20 overflow-hidden shadow-xs">
-                    <img src="{{ asset('storage/'.$gallery->image_path) }}" alt="{{ $gallery->title }}" class="aspect-[4/3] w-full object-cover">
+                    <img src="{{ Storage::disk(config('filesystems.uploads'))->url($gallery->image_path) }}" alt="{{ $gallery->title }}" class="aspect-[4/3] w-full object-cover">
                     <div class="p-3">
                         <p class="text-xs font-bold text-on-surface truncate">{{ $gallery->title }}</p>
                         @if ($gallery->caption)

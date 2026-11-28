@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'UTC'),
 
     /*
     |--------------------------------------------------------------------------
@@ -96,6 +96,8 @@ return [
     */
 
     'cipher' => 'AES-256-CBC',
+
+    'cron_secret' => env('CRON_SECRET'),
 
     'key' => env('APP_KEY'),
 

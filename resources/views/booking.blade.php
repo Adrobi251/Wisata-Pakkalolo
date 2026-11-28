@@ -101,7 +101,7 @@
                     @forelse ($facilities as $facility)
                         <div class="rounded-2xl border border-outline-variant/30 bg-surface-container-lowest overflow-hidden flex flex-col justify-between shadow-xs">
                             @if ($facility->photo_path)
-                                <img src="{{ asset('storage/'.$facility->photo_path) }}" alt="{{ $facility->name }}" class="h-32 w-full object-cover">
+                                <img src="{{ Storage::disk(config('filesystems.uploads'))->url($facility->photo_path) }}" alt="{{ $facility->name }}" class="h-32 w-full object-cover">
                             @else
                                 <div class="h-28 w-full bg-gradient-to-br from-primary-fixed to-secondary-container flex items-center justify-center text-primary">
                                     <span class="material-symbols-outlined text-[36px]">

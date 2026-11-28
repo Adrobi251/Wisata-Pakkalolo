@@ -69,7 +69,7 @@
                             <td class="py-3 px-4">
                                 <div class="flex items-center justify-center gap-2">
                                     @if ($payment && $payment->status === 'pending')
-                                        <a href="{{ asset('storage/'.$payment->proof_image_path) }}" target="_blank" rel="noopener"
+                                        <a href="{{ Storage::disk(config('filesystems.uploads'))->url($payment->proof_image_path) }}" target="_blank" rel="noopener"
                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-primary font-bold hover:bg-surface-container-high transition-colors">
                                             <span class="material-symbols-outlined text-[16px]">receipt</span>
                                             <span>Bukti</span>

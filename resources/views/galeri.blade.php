@@ -15,7 +15,7 @@
             @forelse ($galleries as $gallery)
                 <figure class="group relative overflow-hidden rounded-3xl bg-surface-container-lowest border border-outline-variant/30 shadow-xs hover:shadow-md transition-all">
                     <div class="aspect-[4/3] w-full overflow-hidden relative">
-                        <img src="{{ asset('storage/'.$gallery->image_path) }}" alt="{{ $gallery->title }}" loading="lazy"
+                        <img src="{{ Storage::disk(config('filesystems.uploads'))->url($gallery->image_path) }}" alt="{{ $gallery->title }}" loading="lazy"
                              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                         <figcaption class="absolute inset-x-0 bottom-0 p-4 text-white">

@@ -36,7 +36,7 @@ class TicketController extends Controller
 
         abort_unless($booking->status === 'pending', 403, 'Booking ini tidak sedang menunggu pembayaran.');
 
-        $path = $validated['bukti']->store('payments', 'public');
+        $path = $validated['bukti']->store('payments', config('filesystems.uploads'));
 
         $booking->payments()->create([
             'amount' => $booking->total_amount,
