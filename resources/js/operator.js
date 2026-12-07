@@ -46,18 +46,18 @@ if (root) {
 
     // --- Verifikasi HMAC offline (crypto.subtle) ---
 
-    const hexToBytes = (hex) => new Uint8Array(hex.match(/.{2}/g).map((b) => parseInt(b, 16)));
     const bytesToHex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 
     async function hmac(payload) {
+        const encoder = new TextEncoder();
         const key = await crypto.subtle.importKey(
             'raw',
-            hexToBytes(VERIFY_KEY),
+            encoder.encode(VERIFY_KEY),
             { name: 'HMAC', hash: 'SHA-256' },
             false,
             ['sign'],
         );
-        return bytesToHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload))));
+        return bytesToHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(payload))));
     }
 
     async function verifyLocally(payload) {

@@ -4,7 +4,7 @@
  * - Navigasi halaman: network-first dengan fallback cache/offline.
  * - Webpush: tampilkan notifikasi, klik membuka URL e-ticket.
  */
-const VERSION = 'pakkalolo-v3';
+const VERSION = 'pakkalolo-v4';
 const ASSET_CACHE = `${VERSION}-assets`;
 const PAGE_CACHE = `${VERSION}-pages`;
 

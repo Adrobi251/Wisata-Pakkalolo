@@ -12,7 +12,6 @@ use App\Models\TicketType;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class BookingService
@@ -314,12 +313,18 @@ class BookingService
     }
 
     /**
-     * Kode booking unik: PKL-YYYYMMDD-XXXXX.
+     * Kode booking unik: PKL-YYYYMMDD-XXXXX (tanpa 0/O/1/I agar mudah diketik manual).
      */
     private function generateCode(): string
     {
+        $alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
         do {
-            $code = 'PKL-'.now()->format('Ymd').'-'.Str::upper(Str::random(5));
+            $suffix = '';
+            for ($i = 0; $i < 5; $i++) {
+                $suffix .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+            $code = 'PKL-'.now()->format('Ymd').'-'.$suffix;
         } while (Booking::query()->where('code', $code)->exists());
 
         return $code;
