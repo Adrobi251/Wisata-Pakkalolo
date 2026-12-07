@@ -19,7 +19,10 @@ class UserController extends Controller
     public function index(): View
     {
         return view('admin.pengguna', [
-            'users' => User::query()->orderByRaw("FIELD(role, 'admin', 'operator', 'customer')")->orderBy('name')->get(),
+            'users' => User::query()
+                ->orderByRaw("CASE role WHEN 'admin' THEN 0 WHEN 'operator' THEN 1 ELSE 2 END")
+                ->orderBy('name')
+                ->get(),
         ]);
     }
 

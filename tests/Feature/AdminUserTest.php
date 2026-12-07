@@ -11,6 +11,21 @@ class AdminUserTest extends TestCase
     use RefreshDatabase;
 
     /**
+     * Admin dapat melihat halaman daftar pengguna terurut berdasarkan peran dan nama.
+     */
+    public function test_admin_can_view_users_page_ordered_by_role_and_name(): void
+    {
+        $admin = User::factory()->admin()->create(['name' => 'Zaki Admin']);
+        User::factory()->customer()->create(['name' => 'Budi Wisatawan']);
+        User::factory()->operator()->create(['name' => 'Andi Operator']);
+
+        $this->actingAs($admin)
+            ->get('/admin/pengguna')
+            ->assertOk()
+            ->assertSeeInOrder(['Zaki Admin', 'Andi Operator', 'Budi Wisatawan']);
+    }
+
+    /**
      * Admin dapat membuat akun operator baru.
      */
     public function test_admin_creates_operator_account(): void
