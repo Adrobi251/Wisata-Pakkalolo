@@ -37,7 +37,10 @@
                 </thead>
                 <tbody class="divide-y divide-outline-variant/20">
                     @forelse ($bookings as $booking)
-                        @php $payment = $booking->payments->sortByDesc('id')->first(); @endphp
+                        @php
+                            $payment = $booking->payments->sortByDesc('id')->first();
+                            $proofUrl = $payment?->proofUrl();
+                        @endphp
                         <tr class="hover:bg-surface-container-low/40 transition-colors">
                             <td class="py-3 px-4 font-mono font-bold text-primary">
                                 <a href="{{ route('ticket.show', $booking) }}" target="_blank" class="hover:underline flex items-center gap-1">
@@ -69,11 +72,19 @@
                             <td class="py-3 px-4">
                                 <div class="flex items-center justify-center gap-2">
                                     @if ($payment && $payment->status === 'pending')
-                                        <a href="{{ Storage::disk(config('filesystems.uploads'))->url($payment->proof_image_path) }}" target="_blank" rel="noopener"
-                                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-primary font-bold hover:bg-surface-container-high transition-colors">
-                                            <span class="material-symbols-outlined text-[16px]">receipt</span>
-                                            <span>Bukti</span>
-                                        </a>
+                                        @if ($proofUrl)
+                                            <a href="{{ $proofUrl }}" target="_blank" rel="noopener"
+                                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-primary font-bold hover:bg-surface-container-high transition-colors">
+                                                <span class="material-symbols-outlined text-[16px]">receipt</span>
+                                                <span>Bukti</span>
+                                            </a>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-bold"
+                                                  title="Berkas bukti transfer tidak tersimpan di penyimpanan">
+                                                <span class="material-symbols-outlined text-[16px]">broken_image</span>
+                                                <span>Bukti tidak ada</span>
+                                            </span>
+                                        @endif
 
                                         <form action="{{ route('admin.bookings.verify', $booking) }}" method="POST" class="inline">
                                             @csrf
@@ -92,16 +103,25 @@
                                                 <span>Tolak</span>
                                             </button>
                                         </form>
-                                    @elseif ($booking->status === 'paid')
-                                        <span class="inline-flex items-center gap-1 text-primary font-bold text-[11px]">
-                                            <span class="material-symbols-outlined text-[16px]">verified</span>
-                                            Terverifikasi
-                                        </span>
-                                    @elseif ($booking->status === 'checked_in')
-                                        <span class="inline-flex items-center gap-1 text-secondary font-bold text-[11px]">
-                                            <span class="material-symbols-outlined text-[16px]">how_to_reg</span>
-                                            Sudah Masuk
-                                        </span>
+                                    @elseif (in_array($booking->status, ['paid', 'checked_in'], true))
+                                        @if ($booking->status === 'paid')
+                                            <span class="inline-flex items-center gap-1 text-primary font-bold text-[11px]">
+                                                <span class="material-symbols-outlined text-[16px]">verified</span>
+                                                Terverifikasi
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 text-secondary font-bold text-[11px]">
+                                                <span class="material-symbols-outlined text-[16px]">how_to_reg</span>
+                                                Sudah Masuk
+                                            </span>
+                                        @endif
+                                        @if ($proofUrl)
+                                            <a href="{{ $proofUrl }}" target="_blank" rel="noopener"
+                                               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-surface-container text-primary font-bold hover:bg-surface-container-high transition-colors">
+                                                <span class="material-symbols-outlined text-[14px]">receipt</span>
+                                                <span>Bukti</span>
+                                            </a>
+                                        @endif
                                     @else
                                         <span class="text-outline">&mdash;</span>
                                     @endif

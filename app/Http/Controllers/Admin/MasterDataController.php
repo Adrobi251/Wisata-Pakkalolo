@@ -110,11 +110,18 @@ class MasterDataController extends Controller
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
+        $path = $this->storeUpload(
+            $validated['image'],
+            'galleries',
+            'image',
+            'Gagal mengunggah foto galeri ke penyimpanan. Silakan coba lagi atau hubungi pengelola.',
+        );
+
         Gallery::create([
             'title' => $validated['title'],
             'caption' => $validated['caption'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
-            'image_path' => $validated['image']->store('galleries', config('filesystems.uploads')),
+            'image_path' => $path,
         ]);
 
         return back()->with('status', 'Foto galeri ditambahkan.');

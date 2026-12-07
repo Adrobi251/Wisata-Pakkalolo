@@ -226,4 +226,61 @@ class BookingFlowTest extends TestCase
         $this->assertSame('expired', $lama->refresh()->status);
         $this->assertSame('pending', $baru->refresh()->status);
     }
+
+    /**
+     * Kegagalan penyimpanan berkas tidak menyimpan path '0' dan mengembalikan galat validasi.
+     */
+    public function test_failed_storage_upload_does_not_create_payment_with_zero_path(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $customer = User::factory()->customer()->create();
+        $booking = Booking::factory()->create(['status' => 'pending', 'user_id' => $customer->id]);
+
+        Storage::shouldReceive('disk')
+            ->with(config('filesystems.uploads'))
+            ->andThrow(new \RuntimeException('S3 unavailable'));
+
+        $this->actingAs($customer)
+            ->post("/ticket/{$booking->code}/pembayaran", [
+                'bukti' => UploadedFile::fake()->image('bukti.jpg'),
+            ])
+            ->assertSessionHasErrors('bukti');
+
+        $this->assertSame(0, $booking->payments()->count());
+    }
+
+    /**
+     * Daftar admin menandai bukti rusak ('0') sebagai tidak tersedia dan tetap menampilkan tautan bukti valid.
+     */
+    public function test_admin_bookings_handles_broken_and_valid_proof_links(): void
+    {
+        Storage::fake('public');
+        $this->seed(DatabaseSeeder::class);
+
+        $admin = User::factory()->admin()->create();
+
+        $brokenBooking = Booking::factory()->create(['status' => 'pending']);
+        Payment::create([
+            'booking_id' => $brokenBooking->id,
+            'amount' => $brokenBooking->total_amount,
+            'proof_image_path' => '0',
+            'status' => 'pending',
+        ]);
+
+        $paidBooking = Booking::factory()->create(['status' => 'paid']);
+        Payment::create([
+            'booking_id' => $paidBooking->id,
+            'amount' => $paidBooking->total_amount,
+            'proof_image_path' => 'payments/valid-proof.jpg',
+            'status' => 'verified',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/bookings')
+            ->assertOk()
+            ->assertSee('Bukti tidak ada')
+            ->assertDontSee('/storage/0')
+            ->assertSee('/storage/payments/valid-proof.jpg');
+    }
 }
