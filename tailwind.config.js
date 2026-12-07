@@ -14,6 +14,7 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['"Plus Jakarta Sans"', 'Figtree', ...defaultTheme.fontFamily.sans],
+                display: ['Fraunces', 'Georgia', ...defaultTheme.fontFamily.serif],
             },
             colors: {
                 'primary': '#0f5238',
@@ -45,6 +46,7 @@ export default {
 
                 'background': '#f8f9ff',
                 'on-background': '#121c2a',
+                'sand': '#eae2d2',
                 'surface': '#f8faf4',
                 'surface-bright': '#f8faf4',
                 'surface-dim': '#d8dbd5',

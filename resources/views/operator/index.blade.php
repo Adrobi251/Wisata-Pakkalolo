@@ -47,6 +47,16 @@
                 </span>
             </div>
 
+            {{-- Peringatan konteks tidak aman (HTTP) --}}
+            <div id="insecure-context-notice" class="hidden rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950" role="alert">
+                <p class="font-bold">Kamera langsung diblokir browser pada alamat HTTP ini.</p>
+                <p class="mt-1">
+                    Browser menonaktifkan izin kamera untuk situs <code>http://*.test</code>. Buka halaman ini lewat
+                    <strong>https://</strong> (aktifkan SSL di Laragon) atau <strong>http://localhost:8000</strong>,
+                    atau gunakan tombol <strong>Pindai dari Foto QR</strong> dan input kode manual di bawah.
+                </p>
+            </div>
+
             {{-- Scanner Viewfinder Box --}}
             <div class="relative w-full max-w-md mx-auto aspect-square bg-slate-950 rounded-3xl overflow-hidden flex items-center justify-center shadow-inner">
                 {{-- Corner reticles --}}
@@ -82,12 +92,17 @@
                     <span class="material-symbols-outlined text-[18px]">videocam_off</span>
                     <span>Hentikan Kamera</span>
                 </button>
+                <label for="scan-file" class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-primary/30 bg-surface-container-lowest px-4 py-2.5 text-xs font-bold text-primary transition-colors hover:bg-primary-fixed/40">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+                    <span>Pindai dari Foto QR</span>
+                </label>
+                <input type="file" id="scan-file" accept="image/*" capture="environment" class="sr-only">
             </div>
 
             <p class="text-center text-[11px] text-on-surface-variant">
                 Verifikasi tanda tangan QR dilakukan secara instan di peramban &mdash; tetap berfungsi tanpa jaringan internet.
             </p>
-            <p id="scan-error" class="text-center text-xs text-red-600 font-semibold hidden"></p>
+            <p id="scan-error" role="alert" class="text-center text-xs text-red-600 font-semibold hidden"></p>
         </section>
 
         {{-- Manual Code Input --}}

@@ -289,7 +289,7 @@
         <div class="flex items-center justify-between pb-3 border-b border-outline-variant/20">
             <div>
                 <h2 class="text-base font-bold text-on-surface">Galeri Foto Destinasi</h2>
-                <p class="text-xs text-on-surface-variant">Foto suasana perbukitan, danau, dan spot foto wisata</p>
+                <p class="text-xs text-on-surface-variant">Foto suasana perbukitan, sungai, dan spot foto wisata</p>
             </div>
         </div>
 

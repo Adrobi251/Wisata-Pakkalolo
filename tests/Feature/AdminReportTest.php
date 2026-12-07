@@ -53,4 +53,26 @@ class AdminReportTest extends TestCase
         $this->assertStringContainsString($inRange->code, $content);
         $this->assertStringNotContainsString($outside->code, $content);
     }
+
+    /**
+     * Booking no-show tetap dihitung sebagai pendapatan.
+     */
+    public function test_pendapatan_includes_no_show_bookings(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $tanggal = now()->subDay()->toDateString();
+
+        Booking::factory()->create([
+            'status' => 'no_show',
+            'visit_date' => $tanggal,
+            'total_amount' => 15000,
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin/laporan?dari='.$tanggal.'&sampai='.$tanggal)
+            ->assertOk()
+            ->assertViewHas('pendapatan', 15000)
+            ->assertSee('15.000');
+    }
 }

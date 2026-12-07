@@ -58,7 +58,7 @@ class DatabaseSeeder extends Seeder
         Setting::insert([
             ['key' => 'destination_name', 'value' => 'Objek Wisata Pakkalolo'],
             ['key' => 'destination_address', 'value' => 'Kec. Bua, Kabupaten Luwu, Sulawesi Selatan'],
-            ['key' => 'destination_description', 'value' => 'Wisata alam perbukitan dengan panorama danau serta area berkemah.'],
+            ['key' => 'destination_description', 'value' => 'Wisata alam perbukitan di Kec. Bua dengan sungai, area permandian, zipline, dan area berkemah.'],
             ['key' => 'default_ticket_quota', 'value' => '200'],
             ['key' => 'booking_expiry_hours', 'value' => '2'],
             ['key' => 'booking_window_days', 'value' => '30'],

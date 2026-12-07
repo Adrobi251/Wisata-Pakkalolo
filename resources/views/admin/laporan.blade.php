@@ -65,7 +65,7 @@
                                         'bg-tertiary-fixed text-on-tertiary-fixed' => $booking->status === 'pending',
                                         'bg-primary-fixed text-on-primary-fixed' => $booking->status === 'paid',
                                         'bg-secondary-container text-on-secondary-container' => $booking->status === 'checked_in',
-                                        'bg-surface-container text-on-surface-variant' => in_array($booking->status, ['cancelled', 'expired']),
+                                        'bg-surface-container text-on-surface-variant' => in_array($booking->status, ['cancelled', 'expired', 'no_show']),
                                     ])">
                                     {{ strtoupper($booking->status) }}
                                 </span>
@@ -85,7 +85,7 @@
                 <tfoot>
                     <tr class="bg-surface-container-low border-t-2 border-outline-variant/30 font-bold">
                         <td class="py-3.5 px-4 text-on-surface font-extrabold" colspan="5">
-                            Total Pendapatan Terverifikasi (Status: Paid &amp; Checked-in)
+                            Total Pendapatan Terverifikasi (Status: Paid, Checked-in &amp; No-show)
                         </td>
                         <td class="py-3.5 px-4 text-right text-base text-primary font-black tabular-nums">
                             Rp {{ number_format($pendapatan, 0, ',', '.') }}

@@ -14,6 +14,12 @@ if (root) {
     const startBtn = document.getElementById('scan-start');
     const stopBtn = document.getElementById('scan-stop');
     const scanError = document.getElementById('scan-error');
+    const insecureNotice = document.getElementById('insecure-context-notice');
+    const scanFile = document.getElementById('scan-file');
+
+    if (!window.isSecureContext && insecureNotice) {
+        insecureNotice.classList.remove('hidden');
+    }
     const connBadge = document.getElementById('conn-badge');
     const connText = document.getElementById('conn-text');
 
@@ -57,10 +63,24 @@ if (root) {
     async function verifyLocally(payload) {
         const parts = payload.trim().split('|');
         if (parts.length !== 3) {
+            // Kode booking saja tidak bisa diverifikasi offline; serahkan ke server.
+            if (/^PKL-[A-Z0-9-]+$/i.test(payload.trim())) {
+                return { ok: true, message: 'Kode manual — menunggu verifikasi server…' };
+            }
+
             return { ok: false, message: 'Format QR tidak dikenal' };
         }
 
         const [code, date, token] = parts;
+
+        if (!window.crypto?.subtle) {
+            // Konteks HTTP tidak aman: crypto.subtle tidak tersedia, verifikasi tanda tangan diserahkan ke server.
+            if (date !== new Date().toLocaleDateString('sv')) {
+                return { ok: false, message: 'Bukan kunjungan hari ini' };
+            }
+
+            return { ok: true, message: 'Mengirim ke server untuk verifikasi (aktifkan HTTPS untuk verifikasi luring)…' };
+        }
 
         if ((await hmac(`${code}|${date}`)) !== token) {
             return { ok: false, message: 'Token QR tidak valid' };
@@ -131,7 +151,9 @@ if (root) {
 
             const { results } = await res.json();
             await clearQueue(items.map((item) => item.id));
-            resultsEl.querySelectorAll(`[data-queued="${CSS.escape(items[0].payload)}"]`).forEach((el) => el.remove());
+            items.forEach((item) => {
+                resultsEl.querySelectorAll(`[data-queued="${CSS.escape(item.payload)}"]`).forEach((el) => el.remove());
+            });
             results.forEach((result) => addRow(result.status, result.payload, result.message ?? `${result.name} (${result.code})`));
             syncEmptyHint();
         } catch {
@@ -195,13 +217,47 @@ if (root) {
         syncEmptyHint();
     });
 
+    function showScanError(message) {
+        scanError.textContent = message;
+        scanError.classList.remove('hidden');
+    }
+
+    function cameraErrorMessage(err) {
+        switch (err?.name) {
+            case 'NotAllowedError':
+            case 'PermissionDeniedError':
+                return 'Izin kamera ditolak. Klik ikon gembok/pengaturan di bilah alamat browser, izinkan Kamera, lalu muat ulang halaman.';
+            case 'NotFoundError':
+            case 'DevicesNotFoundError':
+                return 'Perangkat kamera tidak ditemukan. Pastikan webcam terpasang atau gunakan "Pindai dari Foto QR".';
+            case 'NotReadableError':
+            case 'TrackStartError':
+                return 'Kamera sedang dipakai aplikasi lain (Zoom, Meet, dll.). Tutup aplikasi tersebut lalu coba lagi.';
+            default:
+                return 'Kamera tidak dapat diakses. Periksa izin kamera browser atau gunakan "Pindai dari Foto QR".';
+        }
+    }
+
     startBtn.addEventListener('click', async () => {
         scanError.classList.add('hidden');
+
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+            showScanError('Kamera langsung diblokir browser karena halaman dibuka lewat HTTP. Gunakan https:// (aktifkan SSL di Laragon), buka lewat http://localhost:8000, atau pakai tombol "Pindai dari Foto QR".');
+            return;
+        }
+
         try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        } catch {
-            scanError.textContent = 'Kamera tidak dapat diakses. Periksa izin kamera peramban.';
-            scanError.classList.remove('hidden');
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+            } catch (firstError) {
+                if (firstError?.name === 'OverconstrainedError' || firstError?.name === 'NotFoundError') {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                } else {
+                    throw firstError;
+                }
+            }
+        } catch (err) {
+            showScanError(cameraErrorMessage(err));
             return;
         }
         video.srcObject = stream;
@@ -223,6 +279,42 @@ if (root) {
 
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    scanFile?.addEventListener('change', (event) => {
+        scanError.classList.add('hidden');
+
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = () => {
+            const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const code = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+
+            URL.revokeObjectURL(url);
+            event.target.value = '';
+
+            if (code?.data) {
+                handle(code.data);
+            } else {
+                showScanError('QR Code tidak terbaca pada gambar tersebut. Pastikan foto QR jelas dan tidak terpotong.');
+            }
+        };
+
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            event.target.value = '';
+            showScanError('Berkas gambar tidak dapat dibaca.');
+        };
+
+        img.src = url;
+    });
 
     function tick() {
         if (!stream) return;

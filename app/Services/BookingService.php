@@ -138,7 +138,15 @@ class BookingService
             $booking = TicketToken::verify($payload);
 
             if (! $booking) {
-                throw ValidationException::withMessages(['payload' => 'QR tidak valid.']);
+                if (str_contains($payload, '|')) {
+                    throw ValidationException::withMessages(['payload' => 'QR tidak valid.']);
+                }
+
+                $booking = Booking::query()->where('code', strtoupper(trim($payload)))->first();
+
+                if (! $booking) {
+                    throw ValidationException::withMessages(['payload' => 'Kode booking tidak ditemukan.']);
+                }
             }
 
             $booking = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
@@ -159,6 +167,64 @@ class BookingService
                 'status' => 'checked_in',
                 'checked_in_at' => now(),
                 'checked_in_by' => $operator->id,
+            ]);
+
+            return $booking;
+        });
+    }
+
+    /**
+     * Pindahkan tanggal kunjungan booking lunas, maksimal sekali sebelum hari kunjungan.
+     */
+    public function reschedule(Booking $booking, string $date): Booking
+    {
+        return DB::transaction(function () use ($booking, $date) {
+            $booking = Booking::query()->with('items')->whereKey($booking->id)->lockForUpdate()->firstOrFail();
+
+            if ($booking->status !== 'paid') {
+                throw ValidationException::withMessages(['visit_date' => 'Hanya booking yang sudah lunas yang dapat dijadwalkan ulang.']);
+            }
+
+            if ($booking->rescheduled_at) {
+                throw ValidationException::withMessages(['visit_date' => 'Jadwal kunjungan hanya dapat diubah satu kali.']);
+            }
+
+            if (! $booking->visit_date->isFuture()) {
+                throw ValidationException::withMessages(['visit_date' => 'Jadwal hanya dapat diubah sebelum tanggal kunjungan.']);
+            }
+
+            $window = (int) Setting::get('booking_window_days', '30');
+            if ($date < now()->toDateString() || $date > now()->addDays($window)->toDateString()) {
+                throw ValidationException::withMessages(['visit_date' => 'Tanggal baru di luar jendela pemesanan.']);
+            }
+
+            if ($date === $booking->visit_date->toDateString()) {
+                throw ValidationException::withMessages(['visit_date' => 'Pilih tanggal yang berbeda dari jadwal saat ini.']);
+            }
+
+            $quota = DailyQuota::query()->where('date', $date)->lockForUpdate()->first();
+            if (! $quota) {
+                DailyQuota::create(['date' => $date]);
+                $quota = DailyQuota::query()->where('date', $date)->lockForUpdate()->first();
+            }
+
+            if ($quota->is_closed) {
+                throw ValidationException::withMessages(['visit_date' => 'Kawasan ditutup pada tanggal tersebut.']);
+            }
+
+            $tickets = $booking->items->where('item_type', 'ticket')
+                ->groupBy('ticket_type_id')
+                ->map(fn (Collection $items) => (int) $items->sum('quantity'));
+            $facilities = $booking->items->where('item_type', 'facility')
+                ->groupBy('facility_id')
+                ->map(fn (Collection $items) => (int) $items->sum('quantity'));
+
+            $this->assertTicketsAvailable($date, $quota, $tickets);
+            $this->assertFacilitiesAvailable($date, $facilities);
+
+            $booking->update([
+                'visit_date' => $date,
+                'rescheduled_at' => now(),
             ]);
 
             return $booking;

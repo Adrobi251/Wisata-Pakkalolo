@@ -28,7 +28,7 @@ class DashboardController extends Controller
                 ->count(),
             'menungguVerifikasi' => Payment::query()->where('status', 'pending')->count(),
             'pendapatanBulanIni' => Booking::query()
-                ->whereIn('status', ['paid', 'checked_in'])
+                ->whereIn('status', ['paid', 'checked_in', 'no_show'])
                 ->whereDate('visit_date', '>=', $monthStart)
                 ->whereDate('visit_date', '<=', $monthEnd)
                 ->sum('total_amount'),
@@ -60,7 +60,7 @@ class DashboardController extends Controller
 
         $pendapatan = Booking::query()
             ->selectRaw('visit_date, SUM(total_amount) AS total')
-            ->whereIn('status', ['paid', 'checked_in'])
+            ->whereIn('status', ['paid', 'checked_in', 'no_show'])
             ->whereBetween('visit_date', [$tanggal->first(), $tanggal->last()])
             ->groupBy('visit_date')
             ->pluck('total', 'visit_date');

@@ -1,39 +1,45 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+<x-public-layout title="Buat Kata Sandi Baru">
+    <div class="mx-auto max-w-md py-4 sm:py-10">
+        <div class="card space-y-5">
+            <div>
+                <h1 class="font-display text-2xl font-semibold text-on-surface sm:text-3xl">Buat Kata Sandi Baru</h1>
+                <p class="mt-1.5 text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+                    Silakan masukkan kata sandi baru untuk mengamankan akun Anda.
+                </p>
+            </div>
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+            <form method="POST" action="{{ route('password.store') }}" class="space-y-4">
+                @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                <input type="hidden" name="token" value="{{ $request->route('token') }}">
+
+                <div>
+                    <label for="email" class="block text-xs font-bold text-on-surface mb-1">Alamat Email</label>
+                    <input id="email" type="email" name="email" value="{{ old('email', $request->email) }}" required autofocus autocomplete="username"
+                           class="field {{ $errors->has('email') ? 'border-red-500' : '' }}">
+                    @error('email') <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-bold text-on-surface mb-1">Kata Sandi Baru</label>
+                    <input id="password" type="password" name="password" required autocomplete="new-password" placeholder="Minimal 8 karakter"
+                           class="field {{ $errors->has('password') ? 'border-red-500' : '' }}">
+                    @error('password') <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="password_confirmation" class="block text-xs font-bold text-on-surface mb-1">Ulangi Kata Sandi Baru</label>
+                    <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
+                           placeholder="Ketik ulang kata sandi baru"
+                           class="field">
+                    @error('password_confirmation') <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                <button type="submit" class="btn-primary w-full justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock_reset</span>
+                    <span>Simpan Kata Sandi Baru</span>
+                </button>
+            </form>
         </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+    </div>
+</x-public-layout>

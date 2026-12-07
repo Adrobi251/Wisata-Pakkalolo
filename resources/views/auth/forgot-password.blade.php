@@ -1,25 +1,39 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+<x-public-layout title="Lupa Kata Sandi">
+    <div class="mx-auto max-w-md py-4 sm:py-10">
+        <div class="card space-y-5">
+            <div>
+                <a href="{{ route('login') }}" class="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline">
+                    <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_back</span>
+                    Kembali ke halaman masuk
+                </a>
+                <h1 class="mt-3 font-display text-2xl font-semibold text-on-surface sm:text-3xl">Atur Ulang Kata Sandi</h1>
+                <p class="mt-1.5 text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+                    Masukkan alamat email akun Anda. Kami akan mengirimkan tautan untuk membuat kata sandi baru.
+                </p>
+            </div>
+
+            @if (session('status'))
+                <div class="rounded-xl border border-primary/25 bg-primary-fixed/45 p-3.5 text-xs font-semibold text-on-primary-fixed">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
+                @csrf
+
+                <div>
+                    <label for="email" class="block text-xs font-bold text-on-surface mb-1">Alamat Email</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus
+                           placeholder="nama@email.com"
+                           class="field {{ $errors->has('email') ? 'border-red-500' : '' }}">
+                    @error('email') <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                <button type="submit" class="btn-primary w-full justify-center">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
+                    <span>Kirim Tautan Reset Sandi</span>
+                </button>
+            </form>
+        </div>
     </div>
-
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+</x-public-layout>

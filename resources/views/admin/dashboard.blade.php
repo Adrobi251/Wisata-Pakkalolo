@@ -286,7 +286,7 @@
                                             'bg-tertiary-fixed text-on-tertiary-fixed' => $booking->status === 'pending',
                                             'bg-primary-fixed text-on-primary-fixed' => $booking->status === 'paid',
                                             'bg-secondary-container text-on-secondary-container' => $booking->status === 'checked_in',
-                                            'bg-surface-container text-on-surface-variant' => in_array($booking->status, ['cancelled', 'expired']),
+                                            'bg-surface-container text-on-surface-variant' => in_array($booking->status, ['cancelled', 'expired', 'no_show']),
                                         ])">
                                         {{ strtoupper($booking->status) }}
                                     </span>

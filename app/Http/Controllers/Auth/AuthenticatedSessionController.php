@@ -33,7 +33,7 @@ class AuthenticatedSessionController extends Controller
         $redirectRoute = match ($user->role) {
             'admin' => 'admin.dashboard',
             'operator' => 'operator.index',
-            default => 'home',
+            default => 'akun.index',
         };
 
         return redirect()->intended(route($redirectRoute, absolute: false));

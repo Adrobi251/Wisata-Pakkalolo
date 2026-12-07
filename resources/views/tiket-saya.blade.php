@@ -1,32 +1,63 @@
-<x-public-layout>
-    <div class="max-w-2xl mx-auto space-y-6">
-        <div>
-            <div class="inline-flex items-center gap-1.5 text-primary mb-1">
-                <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-                <span class="text-xs font-bold uppercase tracking-wider">Penyimpanan Lokal</span>
-            </div>
-            <h1 class="text-2xl font-extrabold text-on-surface tracking-tight">E-Tiket Tersimpan di Perangkat</h1>
-            <p class="text-xs sm:text-sm text-on-surface-variant mt-0.5">Semua e-tiket yang pernah Anda buka di peramban ini disimpan secara otomatis dan dapat dibuka tanpa koneksi internet.</p>
-        </div>
+<x-public-layout title="Tiket Saya (Offline)">
+    <div class="mx-auto max-w-2xl space-y-8">
+        <header class="border-b border-outline-variant/40 pb-6">
+            <h1 class="font-display text-3xl font-semibold tracking-tight text-on-surface sm:text-5xl">
+                Tiket Saya
+            </h1>
+            <p class="mt-2 text-sm leading-relaxed text-on-surface-variant">
+                Daftar e-tiket yang pernah dibuka pada perangkat ini tersimpan otomatis secara lokal dan tetap dapat diakses tanpa sinyal internet di pos gerbang.
+            </p>
+        </header>
 
-        {{-- Container rendered by JavaScript --}}
-        <div data-my-tickets class="space-y-3"></div>
+        {{-- Quick Lookup by Booking Code --}}
+        <section class="rounded-2xl border border-outline-variant/40 bg-sand/60 p-5"
+                 x-data="{
+                     kode: '',
+                     bukaTiket() {
+                         const clean = this.kode.trim().toUpperCase();
+                         if (clean) {
+                             window.location.href = '/ticket/' + encodeURIComponent(clean);
+                         }
+                     }
+                 }">
+            <form @submit.prevent="bukaTiket()" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div class="flex-1">
+                    <label for="lookup-code" class="block text-xs font-bold text-on-surface mb-1">Cari dengan Kode Booking</label>
+                    <input id="lookup-code" type="text" x-model="kode" placeholder="Contoh: PKL-XXXXXXXX"
+                           class="field !mt-0 font-mono uppercase">
+                </div>
+                <button type="submit" class="btn-secondary !py-2.5 !px-5 !text-xs shrink-0">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+                    Buka E-Tiket
+                </button>
+            </form>
+        </section>
+
+        {{-- Container rendered by JavaScript (eticket.js) --}}
+        <div data-my-tickets class="space-y-3.5"></div>
 
         {{-- Fallback when no tickets are saved --}}
-        <div data-no-tickets class="card text-center py-10 space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-surface-container-low flex items-center justify-center text-primary mx-auto">
-                <span class="material-symbols-outlined text-[28px]">confirmation_number</span>
+        <div data-no-tickets class="card py-14 text-center space-y-4">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container-low text-primary">
+                <span class="material-symbols-outlined text-[28px]" aria-hidden="true">confirmation_number</span>
             </div>
             <div>
-                <h2 class="text-sm font-bold text-on-surface">Belum Ada E-Tiket Tersimpan</h2>
-                <p class="text-xs text-on-surface-variant max-w-sm mx-auto mt-1">
-                    Setelah melakukan pemesanan tiket, buka halaman e-ticket satu kali agar tiket tersimpan di penyimpanan offline peramban ini.
+                <h2 class="text-base font-bold text-on-surface">Belum Ada E-Tiket Tersimpan di Peramban Ini</h2>
+                <p class="mx-auto mt-1 max-w-md text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+                    Setelah memesan tiket, buka halaman e-tiket satu kali agar tersimpan di memori offline perangkat ini. Jika Anda memesan menggunakan akun, lihat daftar lengkapnya di menu Akun.
                 </p>
             </div>
-            <a href="{{ route('booking.create') }}" class="btn-primary !py-2.5 !px-5 !text-xs inline-flex">
-                <span class="material-symbols-outlined text-[16px]">add</span>
-                <span>Pesan Tiket Sekarang</span>
-            </a>
+            <div class="flex flex-wrap justify-center gap-3 pt-1">
+                <a href="{{ route('booking.create') }}" class="btn-primary !py-2.5 !px-5 !text-xs">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                    Pesan Tiket Kunjungan
+                </a>
+                @auth
+                    @if (auth()->user()->role === 'customer')
+                        <a href="{{ route('akun.index') }}" class="btn-secondary !py-2.5 !px-5 !text-xs">Lihat Riwayat Akun</a>
+                    @endif
+                @endauth
+            </div>
         </div>
     </div>
 </x-public-layout>

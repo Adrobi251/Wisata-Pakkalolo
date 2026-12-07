@@ -75,10 +75,30 @@ class BookingController extends Controller
     }
 
     /**
+     * Pindahkan tanggal kunjungan booking lunas (maksimal sekali).
+     */
+    public function reschedule(Request $request, Booking $booking, BookingService $service): RedirectResponse
+    {
+        abort_unless($request->user()->id === $booking->user_id, 403, 'Hanya pemilik booking yang dapat mengubah jadwal.');
+
+        $window = (int) Setting::get('booking_window_days', '30');
+
+        $validated = $request->validate([
+            'visit_date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:'.now()->addDays($window)->toDateString()],
+        ]);
+
+        $service->reschedule($booking, $validated['visit_date']);
+
+        return redirect()->route('ticket.show', $booking)->with('status', 'Jadwal kunjungan berhasil diubah.');
+    }
+
+    /**
      * Batalkan booking pending atas permintaan wisatawan.
      */
-    public function cancel(Booking $booking): RedirectResponse
+    public function cancel(Request $request, Booking $booking): RedirectResponse
     {
+        abort_unless($request->user()->id === $booking->user_id, 403, 'Hanya pemilik booking yang dapat membatalkan booking ini.');
+
         abort_unless($booking->status === 'pending', 403, 'Booking sudah diproses dan tidak bisa dibatalkan.');
 
         $booking->update(['status' => 'cancelled']);

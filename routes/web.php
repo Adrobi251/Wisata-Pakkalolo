@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MasterDataController;
@@ -26,15 +27,19 @@ Route::get('api/ketersediaan', [AvailabilityController::class, 'show'])
     ->middleware('throttle:60,1')
     ->name('ketersediaan');
 
-Route::get('/booking', [BookingController::class, 'create'])->name('booking.create');
-Route::post('/booking', [BookingController::class, 'store'])->name('booking.store')->middleware('throttle:10,1');
+Route::get('/booking', [BookingController::class, 'create'])->middleware('auth')->name('booking.create');
+Route::post('/booking', [BookingController::class, 'store'])->name('booking.store')->middleware(['auth', 'throttle:10,1']);
 
 Route::get('/ticket/{booking:code}', [TicketController::class, 'show'])->name('ticket.show');
 Route::post('/ticket/{booking:code}/pembayaran', [TicketController::class, 'uploadPembayaran'])
-    ->name('ticket.pembayaran')->middleware('throttle:10,1');
-Route::post('/ticket/{booking:code}/batal', [BookingController::class, 'cancel'])->name('ticket.batal');
+    ->name('ticket.pembayaran')->middleware(['auth', 'throttle:10,1']);
+Route::post('/ticket/{booking:code}/batal', [BookingController::class, 'cancel'])
+    ->name('ticket.batal')->middleware('auth');
+Route::post('/ticket/{booking:code}/jadwal-ulang', [BookingController::class, 'reschedule'])
+    ->name('ticket.reschedule')->middleware(['auth', 'throttle:5,1']);
 
 Route::get('/tiket', [PublicController::class, 'tiketSaya'])->name('tiket-saya');
+Route::middleware(['auth', 'role:customer'])->get('/akun', [AccountController::class, 'index'])->name('akun.index');
 Route::get('/manifest.webmanifest', fn () => response()->make(
     file_get_contents(public_path('manifest.webmanifest')),
     200,
@@ -100,7 +105,7 @@ Route::middleware('auth')->group(function () {
         return redirect()->route(match ($user->role) {
             'admin' => 'admin.dashboard',
             'operator' => 'operator.index',
-            default => 'home',
+            default => 'akun.index',
         });
     })->name('dashboard');
 });

@@ -4,7 +4,7 @@
  * - Navigasi halaman: network-first dengan fallback cache/offline.
  * - Webpush: tampilkan notifikasi, klik membuka URL e-ticket.
  */
-const VERSION = 'pakkalolo-v1';
+const VERSION = 'pakkalolo-v3';
 const ASSET_CACHE = `${VERSION}-assets`;
 const PAGE_CACHE = `${VERSION}-pages`;
 
@@ -31,8 +31,8 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Aset build (Vite) & ikon: cache-first.
-    if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/')) {
+    // Aset build (Vite), gambar statis & ikon: cache-first.
+    if (url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/images/')) {
         event.respondWith(
             caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
                 const copy = response.clone();

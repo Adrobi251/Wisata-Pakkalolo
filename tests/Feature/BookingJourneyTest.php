@@ -19,18 +19,19 @@ class BookingJourneyTest extends TestCase
     /**
      * Alur lengkap HTTP: pesan → unggah bukti → verifikasi admin → check-in operator.
      */
-    public function test_guest_journey_from_booking_to_check_in(): void
+    public function test_customer_journey_from_booking_to_check_in(): void
     {
         Storage::fake('public');
         $this->seed(DatabaseSeeder::class);
 
+        $customer = User::factory()->customer()->create();
         $dewasa = TicketType::query()->where('name', 'Dewasa')->first();
 
         // Check-in gerbang hanya berlaku pada hari kunjungan → kunjungan hari ini.
         $visitDate = now()->toDateString();
 
-        // 1. Wisatawan memesan (tanpa login).
-        $this->post('/booking', [
+        // 1. Wisatawan terautentikasi memesan tiket.
+        $this->actingAs($customer)->post('/booking', [
             'visit_date' => $visitDate,
             'customer_name' => 'Andi Tamu',
             'customer_phone' => '081234567890',
@@ -77,7 +78,7 @@ class BookingJourneyTest extends TestCase
 
         $dewasa = TicketType::query()->where('name', 'Dewasa')->first();
 
-        $this->post('/booking', [
+        $this->actingAs(User::factory()->customer()->create())->post('/booking', [
             'visit_date' => now()->addDays(3)->toDateString(),
             'customer_name' => 'Andi Tamu',
             'customer_phone' => '081234567890',
@@ -100,11 +101,41 @@ class BookingJourneyTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $booking = Booking::factory()->create(['status' => 'paid']);
+        $owner = User::factory()->customer()->create();
+        $booking = Booking::factory()->create(['status' => 'paid', 'user_id' => $owner->id]);
 
-        $this->post("/ticket/{$booking->code}/batal")->assertForbidden();
+        $this->actingAs($owner)->post("/ticket/{$booking->code}/batal")->assertForbidden();
 
         $this->assertSame('paid', $booking->refresh()->status);
+    }
+
+    /**
+     * Tamu tidak bisa membatalkan booking tanpa login.
+     */
+    public function test_guest_cannot_cancel_booking(): void
+    {
+        $booking = Booking::factory()->create(['status' => 'pending']);
+
+        $this->post("/ticket/{$booking->code}/batal")->assertRedirect(route('login'));
+
+        $this->assertSame('pending', $booking->refresh()->status);
+    }
+
+    /**
+     * Wisatawan lain tidak bisa membatalkan booking orang lain.
+     */
+    public function test_non_owner_cannot_cancel_booking(): void
+    {
+        $booking = Booking::factory()->create([
+            'status' => 'pending',
+            'user_id' => User::factory()->customer()->create()->id,
+        ]);
+
+        $this->actingAs(User::factory()->customer()->create())
+            ->post("/ticket/{$booking->code}/batal")
+            ->assertForbidden();
+
+        $this->assertSame('pending', $booking->refresh()->status);
     }
 
     /**
@@ -117,7 +148,7 @@ class BookingJourneyTest extends TestCase
         $dewasa = TicketType::query()->where('name', 'Dewasa')->first();
         $visitDate = now()->addDays(3)->toDateString();
 
-        $this->post('/booking', [
+        $this->actingAs(User::factory()->customer()->create())->post('/booking', [
             'visit_date' => $visitDate,
             'customer_name' => 'Pemesan Pertama',
             'customer_phone' => '081111111111',
@@ -155,7 +186,7 @@ class BookingJourneyTest extends TestCase
 
         $dewasa = TicketType::query()->where('name', 'Dewasa')->first();
 
-        $this->post('/booking', [
+        $this->actingAs(User::factory()->customer()->create())->post('/booking', [
             'visit_date' => now()->subDay()->toDateString(),
             'customer_name' => 'Andi Tamu',
             'customer_phone' => '081234567890',
@@ -175,7 +206,7 @@ class BookingJourneyTest extends TestCase
 
         $dewasa = TicketType::query()->where('name', 'Dewasa')->first();
 
-        $this->post('/booking', [
+        $this->actingAs(User::factory()->customer()->create())->post('/booking', [
             'visit_date' => now()->addDays(31)->toDateString(), // jendela 30 hari
             'customer_name' => 'Andi Tamu',
             'customer_phone' => '081234567890',

@@ -1,27 +1,28 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+<x-public-layout title="Konfirmasi Kata Sandi">
+    <div class="mx-auto max-w-md py-4 sm:py-10">
+        <div class="card space-y-5">
+            <div>
+                <h1 class="font-display text-2xl font-semibold text-on-surface sm:text-3xl">Konfirmasi Kata Sandi</h1>
+                <p class="mt-1.5 text-xs leading-relaxed text-on-surface-variant sm:text-sm">
+                    Ini adalah area aman aplikasi. Mohon masukkan kembali kata sandi Anda sebelum melanjutkan.
+                </p>
+            </div>
+
+            <form method="POST" action="{{ route('password.confirm') }}" class="space-y-4">
+                @csrf
+
+                <div>
+                    <label for="password" class="block text-xs font-bold text-on-surface mb-1">Kata Sandi</label>
+                    <input id="password" type="password" name="password" required autocomplete="current-password"
+                           placeholder="Masukkan kata sandi"
+                           class="field {{ $errors->has('password') ? 'border-red-500' : '' }}">
+                    @error('password') <p class="mt-1 text-xs font-semibold text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                <button type="submit" class="btn-primary w-full justify-center">
+                    Konfirmasi
+                </button>
+            </form>
+        </div>
     </div>
-
-    <form method="POST" action="{{ route('password.confirm') }}">
-        @csrf
-
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+</x-public-layout>

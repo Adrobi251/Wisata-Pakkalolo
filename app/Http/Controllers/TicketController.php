@@ -18,10 +18,13 @@ class TicketController extends Controller
     {
         $booking->load(['items.ticketType', 'items.facility', 'payments']);
 
+        $window = (int) Setting::get('booking_window_days', '30');
+
         return view('ticket', [
             'booking' => $booking,
             'bankAccount' => Setting::get('bank_account', ''),
             'qr' => TicketToken::forBooking($booking),
+            'maxRescheduleDate' => now()->addDays($window)->toDateString(),
         ]);
     }
 
@@ -30,6 +33,8 @@ class TicketController extends Controller
      */
     public function uploadPembayaran(Request $request, Booking $booking): RedirectResponse
     {
+        abort_unless($request->user()->id === $booking->user_id, 403, 'Hanya pemilik booking yang dapat mengunggah bukti pembayaran.');
+
         $validated = $request->validate([
             'bukti' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);

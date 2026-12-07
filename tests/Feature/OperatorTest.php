@@ -38,6 +38,30 @@ class OperatorTest extends TestCase
     }
 
     /**
+     * Kode booking yang diketik manual (tanpa teks QR) bisa diverifikasi server.
+     */
+    public function test_manual_booking_code_is_checked_in(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->actingAs(User::factory()->operator()->create());
+
+        $booking = Booking::factory()->create([
+            'status' => 'paid',
+            'visit_date' => now()->toDateString(),
+        ]);
+
+        $this->postJson('/operator/scan-sync', [
+            'scans' => [strtolower($booking->code)],
+        ])
+            ->assertOk()
+            ->assertJsonPath('results.0.status', 'checked_in')
+            ->assertJsonPath('results.0.code', $booking->code);
+
+        $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => 'checked_in']);
+    }
+
+    /**
      * Booking belum dibayar tidak bisa check-in.
      */
     public function test_rejects_pending_booking(): void

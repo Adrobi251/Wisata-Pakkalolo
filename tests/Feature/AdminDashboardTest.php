@@ -72,4 +72,29 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Booking Terbaru')
             ->assertSee('Tamu Tren');
     }
+
+    /**
+     * Pendapatan dasbor, termasuk tren harian, menghitung booking no-show.
+     */
+    public function test_dashboard_revenue_includes_no_show_bookings(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $tanggal = now()->toDateString();
+
+        Booking::factory()->create([
+            'status' => 'no_show',
+            'visit_date' => $tanggal,
+            'total_amount' => 15000,
+        ]);
+
+        $response = $this->actingAs(User::factory()->admin()->create())->get('/admin');
+
+        $response->assertOk();
+
+        $hariIni = collect($response->viewData('tren'))->firstWhere('tanggal', $tanggal);
+
+        $this->assertSame(15000, $response->viewData('pendapatanBulanIni'));
+        $this->assertSame(15000, $hariIni['pendapatan']);
+    }
 }

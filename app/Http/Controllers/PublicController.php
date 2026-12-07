@@ -22,7 +22,7 @@ class PublicController extends Controller
             'status' => app(AvailabilityService::class)->forDate(now()->toDateString()),
             'announcements' => Announcement::query()->where('is_active', true)->latest()->take(3)->get(),
             'ticketTypes' => TicketType::query()->where('is_active', true)->orderBy('id')->get(),
-            'galleries' => Gallery::query()->orderBy('sort_order')->orderBy('id')->take(3)->get(),
+            'galleries' => Gallery::query()->orderBy('sort_order')->orderBy('id')->take(6)->get(),
         ]);
     }
 

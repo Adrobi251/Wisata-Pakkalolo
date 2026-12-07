@@ -24,7 +24,7 @@ class ReportController extends Controller
             'dari' => $dari,
             'sampai' => $sampai,
             'bookings' => $bookings,
-            'pendapatan' => $bookings->whereIn('status', ['paid', 'checked_in'])->sum('total_amount'),
+            'pendapatan' => $bookings->whereIn('status', ['paid', 'checked_in', 'no_show'])->sum('total_amount'),
         ]);
     }
 

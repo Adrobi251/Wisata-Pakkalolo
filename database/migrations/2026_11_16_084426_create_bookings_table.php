@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('customer_phone', 20);
             $table->string('customer_email')->nullable();
             $table->unsignedBigInteger('total_amount');
-            $table->enum('status', ['pending', 'paid', 'checked_in', 'cancelled', 'expired'])->default('pending');
+            $table->enum('status', ['pending', 'paid', 'checked_in', 'cancelled', 'expired', 'no_show'])->default('pending');
             $table->timestamp('checked_in_at')->nullable();
             $table->foreignId('checked_in_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
